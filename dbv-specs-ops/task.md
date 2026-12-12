@@ -2,18 +2,20 @@
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: Plantilla de inicio de Tauri v2 + dbv-specs-ops con la IA opcional (local, nube con clave en el almacén del SO y agentes por suscripción vía ACP) que sirve de **implementación de referencia** para todas las apps DBV.
-* **Estado actual**: `template-v0.5.2` publicada. Framework `dbv-specs-ops` 3.3.0 en rama local, sin push.
+* **Estado actual**: `template-v0.5.2` publicada. Framework `dbv-specs-ops` 3.3.0, nivel Recomendado, en `master` local y sin push.
 * **Última decisión técnica**: una sola guía de IA y una sola conexión a IAs para todas las apps (ADR-036 de `memory.md`).
-* **Próximo paso**: fusionar `chore/framework-3.3.0` y seguir con la lista de abajo.
+* **Próximo paso**: el `os error 17` de `dbv-typst-editor` y la lista de abajo.
 
 ## 🗂️ Pendiente, por orden (2026-12-12)
 
-> **Objetivo:** este starter es la referencia de todas las apps de escritorio DBV. Los colores y la IA son comunes y ajenos a cada proyecto: deben ser **exactamente iguales** en todas.
+> **Objetivo:** este starter es la referencia de todas las apps de escritorio DBV. La IA y el menú «Temas y colores» son comunes y ajenos a cada proyecto: deben ser **exactamente iguales** en todas.
 
-- [x] **Framework 3.3.0**: `git subtree pull` en la rama local `chore/framework-3.3.0`.
+- [x] **Framework 3.3.0**, nivel **Recomendado**: pre-commit (`.githooks/`) y CI (`dbv-checks.yml`).
 - [ ] **Nivel de autonomía del agente** (de `dbv-unreal-ai` y `dbv-md-reader`): probar con un agente real y fusionar la rama local `nivel-autonomia-y-familia` (`f2c9f50`).
 - [ ] **Menús nativos en macOS** (de `dbv-md-reader` RF-65, `dbv-typst-editor` RF-125 y `dbv-combinar-correspondencia` REQ-13): `native_menu.rs`, `macos_menu.rs`, `nativeMenu.js` y `xattr -cr` en el README. Norma: `docs/NATIVE_DESKTOP_APPS.md` §6, puntos 10 y 10bis.
-- [ ] **Colores comunes**: `sync-ai.mjs` no copia `ai.css` ni los tokens de `styles.css`, solo avisa. Comparar los temas de las apps, fijar aquí los canónicos y propagarlos con el script.
+- [ ] **Menú «Temas y colores» común** (referencia: `dbv-md-reader` 0.20, RF-49 y RF-50): 10 temas curados y Personalizado, tres botones rápidos en la cabecera, copiar paleta, editor de los 18 colores y aviso de contraste WCAG.
+  - Hoy hay tres copias por separado: `dbv-md-reader/src/themes.js`, `dbv-typst-editor/src/themes/theme.js` y `dbv-combinar-correspondencia/src/theme.js`. El starter y `dbv-unreal-ai` no lo tienen.
+  - Traerlo aquí como canónico, con las claves de `localStorage` y los tokens propios de cada app fuera del fichero común, y propagarlo con el script de sincronización.
 - [ ] **Error a revisar · `os error 17` al conectar una IA en `dbv-typst-editor`** (visto por David en otro PC con Antigravity y Claude Code; en el mismo equipo `dbv-md-reader` funciona).
   - Causa probable, por lectura del código y sin reproducir: la 0.15.1 guarda con `std::fs::rename` a secas (`src-tauri/src/ai/connections.rs:197` y `ai/store.rs:49`), que falla con `%APPDATA%` virtualizado en MSIX. El starter usa `replace_file` desde la `template-v0.5.0`.
   - Arreglo: `sync-ai.mjs --apply ../dbv-typst-editor` trae `connections.rs`; `store.rs` no es canónico y se corrige a mano. Revisar también los `rename` de `ai/fonts.rs:262` y `commands/universe_index.rs:225`. Comprobarlo con el MSIX en el equipo que falla.
@@ -42,7 +44,6 @@
 ## Deuda / Pendiente
 - **Regla Store para MCP / subprocesos externos (ADR-037):** Al empaquetar una app para Microsoft Store que exponga un modo CLI o servidor MCP secundario (`--mcp`) para agentes como Antigravity o Claude Code, es obligatorio declarar `appExecutionAliases` en `gen/windows/bundle.config.json` y resolver el comando a `%LOCALAPPDATA%\Microsoft\WindowsApps\<alias>.exe` con `symlink_metadata` para evitar `Acceso denegado` en `C:\Program Files\WindowsApps`.
 - Sin verificar en Linux y macOS (módulos ES con `import()` en WebKitGTK/WKWebView) ni dentro de un paquete MSIX.
-- `README.en.md` no existe: el enlace «Back to the README» de `docs/IA.en.md` (que viene de la plantilla común) apunta a él.
 - Copilot: el primer mensaje tras instalar la CLI respondió *Internal error* y los siguientes funcionaron; si se repite tras elegir modelo con ⚙️, revisar si su modo ACP acepta `--model`.
 - Las lecciones 33-35 de `dbv-md-reader` siguen en la lista de la cosecha del `task.md` de `dbv-specs-ops`, para su próxima versión.
 - Trazabilidad: `dbv-lint.py` avisa de que los 21 requisitos del starter no tienen `@spec` en tests. Los tests de la IA son canónicos (compartidos con otras apps, cuya numeración difiere) y ya no citan requisitos (ADR-036); el starter necesita sus propios tests de recorrido (p. ej. el banco e2e) etiquetados con sus IDs.
@@ -52,6 +53,6 @@
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
 > **Last update / Última actualización:** 2026-12-12
-> **Exact point / Punto exacto:** framework 3.3.0 integrado en la rama local `chore/framework-3.3.0`.
+> **Exact point / Punto exacto:** framework 3.3.0 con el nivel Recomendado, en `master` local y sin push.
 > **Pending / Pendiente:** ver «Pendiente, por orden» y «Deuda / Pendiente».
-> **Next step / Próximo paso:** fusionar la rama y probar `nivel-autonomia-y-familia` con un agente real.
+> **Next step / Próximo paso:** arreglar el `os error 17` de `dbv-typst-editor`; después, probar `nivel-autonomia-y-familia` con un agente real.

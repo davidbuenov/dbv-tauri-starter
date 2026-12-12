@@ -11,6 +11,16 @@ el prefijo `template-v` en los tags de git (`template-vX.Y.Z`) — deliberadamen
 
 ## [Sin publicar] / [Unreleased]
 
+### Added
+- Nivel **Recomendado** de `dbv-specs-ops`: `.githooks/pre-commit` (se activa con `git config core.hooksPath .githooks`) y `.github/workflows/dbv-checks.yml` ejecutan `dbv-lint`, `doc-audit`, `agent-audit` y `dep-audit`.
+- `README.en.md`, la versión en inglés del README, a la que ya enlazaba `docs/IA.en.md`.
+
+### Changed
+- Framework `dbv-specs-ops` 3.3.0.
+
+### Fixed
+- Permiso `core:window:allow-close`, necesario para cerrar la ventana desde el código.
+
 ---
 
 ## [template-v0.5.2] — 2026-11-16

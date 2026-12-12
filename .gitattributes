@@ -18,3 +18,6 @@
 dbv-specs-ops/project.config.md merge=ours
 dbv-specs-ops/memory.md         merge=ours
 dbv-specs-ops/task.md           merge=ours
+
+# Los hooks son scripts de shell: con CRLF no arrancan en Linux ni macOS.
+.githooks/* text eol=lf
