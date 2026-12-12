@@ -24,6 +24,7 @@ import { createChatPanel, mentionedPaths } from './chatPanel.js';
 import { createConnectWizard, DEFAULT_AGENT_MODELS, resolveAgentModel } from './connectWizard.js';
 import { createAcpSession, insideProject, pickPermissionMode } from './acpSession.js';
 import { createChangesCard, createPermissionCard } from './acpView.js';
+import { AUTONOMY_LEVELS, autoPermission, loadAutonomy, offeredTools, requiredMode, RISKY_LEVELS, saveAutonomy } from './autonomy.js';
 import { buildContext, estimateTokens, systemPrompt } from './context.js';
 import { adviceMessages, createModelInfoLookup, effectiveContext } from './modelAdvice.js';
 import { contextBudget as contextBudgetFor } from './modelFit.js';
@@ -140,6 +141,13 @@ export function createAiApp(deps) {
     host: host.elements.panel,
     renderMarkdown: host.renderMarkdown,
     callbacks: {
+      autonomy: {
+        levels: AUTONOMY_LEVELS.map((id) => ({ id, label: t(`ai.autonomy.${id}`) })),
+        risky: RISKY_LEVELS,
+        value: () => loadAutonomy(),
+        onChange: (level) => saveAutonomy(level),
+        hint: t('ai.autonomy.hint'),
+      },
       onSend: (text) => ask(text),
       onStop: () => stop(),
       onSelectConnection: async (id) => {
@@ -600,7 +608,7 @@ export function createAiApp(deps) {
         getProposal: () => proposal,
       });
       const result = await runAgent({
-        tools: toolset,
+        tools: offeredTools(loadAutonomy(), toolset),
         messages,
         useTools: tools,
         isCancelled: () => cancelled,
@@ -707,9 +715,17 @@ export function createAiApp(deps) {
     readText,
     askPermission: async (params) => {
       const toRelative = (absolute) => insideProject(projectRoot, absolute);
+      const isDirty = (relative) => host.isOpenDocument(relative) && host.isDirty();
+      // Lo que el nivel de autonomía ya decide no saca tarjeta, pero queda dicho en la conversación.
+      const automatic = autoPermission(params, { level: loadAutonomy(), toRelative, isDirty });
+      if (automatic) {
+        const title = params?.toolCall?.title ?? params?.toolCall?.kind ?? '';
+        panel.addStep(t(automatic.denied ? 'ai.permAutoDenied' : 'ai.permAuto').replace('{tool}', () => title));
+        return automatic.optionId;
+      }
       const permission = createPermissionCard(params, {
         toRelative,
-        isDirty: (relative) => host.isOpenDocument(relative) && host.isDirty(),
+        isDirty,
         check: async (diffs) => {
           const proposed = [];
           for (const diff of diffs) {
@@ -734,13 +750,19 @@ export function createAiApp(deps) {
     },
     stageWrite: async (relative, content) => {
       if (!agentTurn) return;
+      // En «Solo lectura» el agente recibe un error: no debe creer que el cambio está propuesto.
+      if (loadAutonomy() === 'read') throw new Error('read-only: the user does not allow changes');
       await applyChange(agentTurn.proposal, { path: relative, action: 'replace_all', content }, readText);
     },
     onUpdate: (update) => {
       if (!agentTurn) return;
       if (update.type === 'text') agentTurn.bubble.append(update.text);
       else if (update.type === 'tool' && update.title) panel.addStep(update.title);
-      else if (update.type === 'plan' && update.entries.length) panel.addNote(`${t('ai.agentPlan')}\n${update.entries.map((e) => `${e.status === 'completed' ? '✓' : '·'} ${e.content}`).join('\n')}`);
+      // En «Solo lectura», si el agente sale por su cuenta de su modo de solo lectura, se le devuelve a él.
+      else if (update.type === 'mode' && loadAutonomy() === 'read') {
+        const readOnlyMode = pickPermissionMode(acp.modes, 'readOnly');
+        if (readOnlyMode && update.modeId !== readOnlyMode) acp.setMode(readOnlyMode);
+      } else if (update.type === 'plan' && update.entries.length) panel.addNote(`${t('ai.agentPlan')}\n${update.entries.map((e) => `${e.status === 'completed' ? '✓' : '·'} ${e.content}`).join('\n')}`);
     },
     onAuthenticate: (method) => panel.addStep(t('ai.agentSigningIn').replace('{method}', method.name ?? method.id)),
   });
@@ -797,8 +819,12 @@ export function createAiApp(deps) {
       panel.addStep(t('ai.agentStarting').replace('{agent}', providerName(connection)));
       const session = await acp.ensureSession(spec, current.id);
       // El agente pide permiso antes de editar o ejecutar (Claude Code arranca en `auto`, que no pregunta).
-      const askMode = pickPermissionMode(session.modes, 'ask');
-      if (askMode) await acp.setMode(askMode);
+      // En «Solo lectura» se abre en un modo que no edita; si el agente no tiene ninguno, no se le envía el mensaje.
+      const need = requiredMode(loadAutonomy());
+      const mode = pickPermissionMode(session.modes, need);
+      const modeSet = mode !== null && (await acp.setMode(mode));
+      if (!modeSet && need === 'readOnly') throw Object.assign(new Error(t('ai.autonomy.noReadOnly').replace('{agent}', providerName(connection))), { kind: 'autonomy' });
+      if (!modeSet && session.fresh) panel.addNote(t('ai.autonomy.noAskMode').replace('{agent}', providerName(connection)));
       const active = activeSource();
       const prior = session.fresh ? historyMessages(current.entries.slice(0, -1), 4000) : [];
       const priorText = prior.length

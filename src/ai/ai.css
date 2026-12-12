@@ -563,3 +563,16 @@ pre:hover .code-actions, pre:focus-within .code-actions { opacity: 1; }
 .ai-guide__body .md-codeblock pre { margin: 0; padding: 8px 10px; overflow-x: auto; font-family: var(--font-mono); font-size: 12px; }
 .ai-guide__body .md-link { color: var(--accent); }
 .ai-guide__body .md-codeblock__actions { display: flex; justify-content: flex-end; padding: 2px 6px; border-top: 1px solid var(--border); }
+
+/* Nivel de autonomía del agente: los que conceden cambios sin preguntar, en aviso. */
+.ai-panel__autonomy {
+  font: inherit;
+  font-size: 0.85em;
+  max-width: 100%;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: inherit;
+}
+.ai-panel__autonomy--risky { border-color: var(--status-warning, #b45309); color: var(--status-warning, #b45309); }

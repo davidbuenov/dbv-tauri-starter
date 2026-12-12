@@ -164,7 +164,7 @@ comando al backend Rust, y cómo se conectan (con enlaces a la documentación of
 | `dbv-specs-ops/` | Framework SDD completo, vendorizado vía `git subtree` desde [davidbuenov/dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops) |
 | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md` | Ficheros de activación por plataforma IA, ya apuntando a `dbv-specs-ops/` |
 | `src/ai/`, `src-tauri/src/ai/` | La IA opcional: conexiones, agentes por ACP, panel, revisión de cambios y la guía dentro de la app ([docs/IA.md](./docs/IA.md), sección «Para quien construye una app con esta plantilla») |
-| `scripts/sync-ai.mjs` | Mantiene igual la conexión a IAs y su guía en todas las apps DBV que la usan (`--check` / `--apply`) |
+| `scripts/sync-ai.mjs` | Mantiene igual la conexión a IAs y su guía en todas las apps DBV que la usan (`--check` / `--apply`; `--check-all <carpeta>` revisa todas las apps derivadas que haya dentro) |
 | `.github/workflows/sync-dbv-specs-ops.yml` | Action periódica que trae lo último de `dbv-specs-ops` y abre un PR si hay cambios |
 | [`MIGRATION_PROMPT.md`](./MIGRATION_PROMPT.md) | Prompt ejecutable de 9 fases para que una IA añada escritorio nativo a **una app web que ya existe**, trabajando en el repo de esa app |
 | [`TAURI_TUTORIAL.md`](./TAURI_TUTORIAL.md) | Tutorial de 10 minutos usando la propia demo como ejemplo |

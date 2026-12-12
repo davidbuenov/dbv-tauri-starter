@@ -11,6 +11,15 @@ el prefijo `template-v` en los tags de git (`template-vX.Y.Z`) — deliberadamen
 
 ## [Sin publicar] / [Unreleased]
 
+### Added — nivel de autonomía del agente (de `dbv-unreal-ai`, REQ-115, y `dbv-md-reader`, RF-58)
+
+- **Selector en el panel de la IA** con cinco niveles: Preguntar todo, Solo lectura, Preguntar al modificar (por defecto), Automático y Total. Menos tarjetas de permiso seguidas, sin perder el control.
+- **`src/ai/autonomy.js`**, referencia para adaptar: **no es canónico y `--apply` nunca lo copia encima**, porque qué niveles ofrecer es decisión de cada app (`dbv-md-reader`, por ejemplo, no ofrece Automático ni Total a propósito). En ningún nivel se concede algo de fuera del proyecto ni se sobrescribe sin preguntar un documento con cambios sin guardar; lo que no se reconoce cuenta como «ejecutar».
+- **«Solo lectura» de verdad:** abre al agente en un modo que no edita, le devuelve a él si se sale, rechaza sus escrituras y, si el agente no tiene ese modo, no le envía el mensaje.
+- **Cambio de comportamiento:** con el nivel por defecto, leer ficheros del proyecto ya no pide permiso.
+- **`sync-ai.mjs --check-all <carpeta>`** revisa todas las apps derivadas que haya dentro, sin ninguna lista: las que declaran `Deriva de` en su `project.config.md`. Además, la comprobación avisa si el `aiApp.js` de la app no abre la sesión en un modo que pida permiso.
+- **Para llevarlo a otra app:** copia y adapta `autonomy.js` y, en su `aiApp.js` y `chatPanel.js`, los mismos enganches que los de referencia (`autonomy`, `autoPermission`), las claves `ai.autonomy.*`, `ai.permAuto` y `ai.permAutoDenied`, y los estilos `.ai-panel__autonomy`.
+
 ---
 
 ## [template-v0.5.2] — 2026-11-16

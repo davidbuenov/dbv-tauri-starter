@@ -96,11 +96,31 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
   const composerActions = el('div', 'ai-panel__composer-actions');
   const attachSection = button(t('ai.attachSection'), () => callbacks.onAttachSection(), 'button button--compact button--ghost');
   const attachments = el('span', 'ai-panel__attachments');
+  // Nivel de autonomía: `{levels: [{id, label}], risky: [id], value(), onChange(id), hint}`.
+  const autonomy = el('select', 'ai-panel__autonomy');
+  if (callbacks.autonomy) {
+    for (const level of callbacks.autonomy.levels) {
+      const option = el('option', '', level.label);
+      option.value = level.id;
+      autonomy.append(option);
+    }
+    autonomy.value = callbacks.autonomy.value();
+    autonomy.title = callbacks.autonomy.hint;
+    autonomy.setAttribute('aria-label', callbacks.autonomy.hint);
+    const mark = () => autonomy.classList.toggle('ai-panel__autonomy--risky', callbacks.autonomy.risky.includes(autonomy.value));
+    mark();
+    autonomy.addEventListener('change', () => {
+      callbacks.autonomy.onChange(autonomy.value);
+      mark();
+    });
+  } else {
+    autonomy.classList.add('hidden');
+  }
   const usage = el('span', 'ai-panel__usage');
   const speed = el('span', 'ai-panel__usage ai-panel__speed');
   const stopButton = button(t('ai.stop'), () => callbacks.onStop(), 'button button--compact hidden');
   const sendButton = button(t('ai.send'), () => send(), 'button button--primary button--compact');
-  composerActions.append(attachSection, attachments, speed, usage, stopButton, sendButton);
+  composerActions.append(attachSection, autonomy, attachments, speed, usage, stopButton, sendButton);
   composer.append(mentionList, input, composerActions);
   host.append(header, destination, warning, contextBar, messages, composer);
 

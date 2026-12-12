@@ -9,6 +9,11 @@
 // Uso:
 //   node scripts/sync-ai.mjs --check ../dbv-unreal-ai
 //   node scripts/sync-ai.mjs --apply ../dbv-md-reader [--name "DBV Markdown Reader"]
+//   node scripts/sync-ai.mjs --check-all ..     # todas las apps derivadas que haya dentro de una carpeta
+//
+// `--check-all` no necesita ninguna lista: revisa las carpetas cuyo `dbv-specs-ops/project.config.md` declara
+// `- Deriva de: …/dbv-tauri-starter` y nombra aparte las que tienen estos ficheros y no lo declaran. Solo lee.
+// Una diferencia no dice quién tiene razón: puede ser una mejora de la app que deba volver aquí.
 //
 // Garantiza que todas las aplicaciones de la familia DBV utilicen exactamente
 // la misma implementación de referencia de conexión a IAs (Locales, Suscripción
@@ -25,6 +30,7 @@
 //      comandos en `lib.rs`, `appInfo.js`, el puente de `aiApp.js`). Solo se comprueban y se
 //      avisa de lo que falta; nunca se tocan.
 
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,8 +71,13 @@ export const GUIDE_END_MARKER = '<!-- dbv-ia:fin-guia-comun';
 /** Fragmentos que el puente de cada app (`aiApp.js`) debe contener para que funcione lo canónico. */
 const BRIDGE_SNIPPETS = [
   { snippet: 'reasoningEffort', why: 'pasar el modelo y el razonamiento elegidos con ⚙️ al lanzar el agente' },
+  { snippet: 'pickPermissionMode', why: 'abrir la sesión en un modo que pida permiso: sin él, Claude Code edita sin preguntar' },
+  { snippet: 'autonomy', why: 'ofrecer el nivel de autonomía; cada app elige cuáles (referencia: src/ai/autonomy.js)' },
   { snippet: 'onAuthenticate', why: 'avisar en el panel cuando el agente pide iniciar sesión' },
 ];
+
+/** Referencia que cada app ADAPTA (qué niveles ofrece es decisión suya): no es canónica y nunca se copia encima. */
+export const ADAPTED_FILES = ['src/ai/autonomy.js'];
 
 /** Claves que usa ese puente (no están en los ficheros canónicos, así que no se deducen solas). */
 const BRIDGE_KEYS = ['ai.agentSigningIn'];
@@ -271,8 +282,48 @@ function checkIntegration(targetRoot) {
   return issues.length;
 }
 
+/** Carpetas de `parent` derivadas de este starter: las que lo declaran y las que solo lo parecen. */
+export function findDerivedApps(parent) {
+  const declared = [];
+  const undeclared = [];
+  for (const entry of fs.readdirSync(parent, { withFileTypes: true })) {
+    const dir = path.join(parent, entry.name);
+    if (!entry.isDirectory() || dir === ROOT) continue;
+    const config = read(path.join(dir, 'dbv-specs-ops/project.config.md')) ?? '';
+    const isStarter = read(path.join(dir, 'package.json'))?.includes('"name": "dbv-tauri-starter"');
+    if (/^\s*- (?:\*\*)?Deriva de:(?:\*\*)? \S*dbv-tauri-starter\b/m.test(config.replace(/<!--[\s\S]*?-->/g, ''))) declared.push(dir);
+    else if (!isStarter && fs.existsSync(path.join(dir, 'src-tauri/src/ai/acp.rs'))) undeclared.push(dir);
+  }
+  return { declared, undeclared };
+}
+
+/** Comprueba cada app en su propio proceso y resume. Devuelve el código de salida. */
+function checkAll(parent) {
+  const { declared, undeclared } = findDerivedApps(parent);
+  let behind = 0;
+  for (const dir of [...declared, ...undeclared]) {
+    const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--check', dir], { encoding: 'utf8' });
+    const problems = `${result.stdout}`.split('\n').filter((line) => /^\[(DIVERGENTE|FALTA|REVISAR)/.test(line));
+    const failed = result.status !== 0;
+    if (failed) behind += 1;
+    console.log(`${failed ? '❌' : '✅'} ${path.basename(dir)}${undeclared.includes(dir) ? ' (no declara «Deriva de» en project.config.md)' : ''}`);
+    for (const line of problems) console.log(`     ${line}`);
+    if (failed && !problems.length) console.log(`     ${`${result.stderr}`.trim()}`);
+  }
+  console.log(`\n${declared.length + undeclared.length} app(s) derivada(s), ${behind} con diferencias.`);
+  return behind ? 2 : 0;
+}
+
 function main() {
   const args = process.argv.slice(2);
+  if (args[0] === '--check-all') {
+    const parent = path.resolve(process.cwd(), args[1] ?? path.join(ROOT, '..'));
+    if (!fs.existsSync(parent)) {
+      console.error(`No existe la carpeta: ${parent}`);
+      process.exit(1);
+    }
+    process.exit(checkAll(parent));
+  }
   const mode = args.includes('--apply') ? 'apply' : 'check';
   const nameAt = args.indexOf('--name');
   const explicitName = nameAt >= 0 ? args[nameAt + 1] : null;
