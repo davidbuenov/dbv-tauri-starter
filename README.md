@@ -2,6 +2,8 @@
 
 # dbv-tauri-starter
 
+**Español** · [English](./README.en.md)
+
 [![Release template-v0.5.2](https://img.shields.io/badge/Release-template--v0.5.2-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-tauri-starter/releases)
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat)](./LICENSE)
 [![Windows](https://img.shields.io/badge/Windows-10_%2F_11_(WebView2)-0078D7?style=flat&logo=windows&logoColor=white)](./dbv-specs-ops/docs/NATIVE_APPS_RELEASE_CI.md)
@@ -13,7 +15,7 @@
 [![IA](https://img.shields.io/badge/IA-Local_%7C_API_%7C_Suscripción-8250df?style=flat&logo=openai&logoColor=white)](./docs/IA.md)
 [![ACP](https://img.shields.io/badge/ACP-Agent_Client_Protocol-1A1A1A?style=flat&logoColor=white)](https://agentclientprotocol.com)
 [![Vitest](https://img.shields.io/badge/Vitest-tests-6E9F18?style=flat&logo=vitest&logoColor=white)](https://vitest.dev)
-[![framework](https://img.shields.io/badge/framework-dbv--specs--ops_3.2.0-24292e?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-specs-ops)
+[![framework](https://img.shields.io/badge/framework-dbv--specs--ops_3.3.0-24292e?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-specs-ops)
 
 > *Punto de partida para convertir cualquier idea (o app web existente) en una aplicación de escritorio nativa multiplataforma — con el framework de ingeniería [dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops) ya integrado y una IA opcional lista para usar.*
 
@@ -108,6 +110,7 @@ se construye la app nativa.
 
 ```bash
 npm install
+git config core.hooksPath .githooks   # comprobaciones antes de cada commit (Python 3.8+)
 npm run tauri dev
 ```
 
@@ -166,6 +169,7 @@ comando al backend Rust, y cómo se conectan (con enlaces a la documentación of
 | `src/ai/`, `src-tauri/src/ai/` | La IA opcional: conexiones, agentes por ACP, panel, revisión de cambios y la guía dentro de la app ([docs/IA.md](./docs/IA.md), sección «Para quien construye una app con esta plantilla») |
 | `scripts/sync-ai.mjs` | Mantiene igual la conexión a IAs y su guía en todas las apps DBV que la usan (`--check` / `--apply`; `--check-all <carpeta>` revisa todas las apps derivadas que haya dentro) |
 | `.github/workflows/sync-dbv-specs-ops.yml` | Action periódica que trae lo último de `dbv-specs-ops` y abre un PR si hay cambios |
+| `.githooks/pre-commit`, `.github/workflows/dbv-checks.yml` | Comprobaciones sin IA (nivel Recomendado del framework): enlaces rotos, ficheros de instrucciones, dependencias y estilo |
 | [`MIGRATION_PROMPT.md`](./MIGRATION_PROMPT.md) | Prompt ejecutable de 9 fases para que una IA añada escritorio nativo a **una app web que ya existe**, trabajando en el repo de esa app |
 | [`TAURI_TUTORIAL.md`](./TAURI_TUTORIAL.md) | Tutorial de 10 minutos usando la propia demo como ejemplo |
 

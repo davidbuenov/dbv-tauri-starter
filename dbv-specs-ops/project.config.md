@@ -14,8 +14,17 @@
 - **Languages:** Rust, JavaScript, HTML, CSS
 - **Technologies / Stack:** Tauri v2 (WebView nativo del SO), Vanilla JS/HTML/CSS sin bundler
 - **Agent Readiness (Web):** Not Applicable
-- **Framework Version:** 3.2.0
+- **Framework Version:** 3.3.0
 - **Desktop AI Assistant (Local/Cloud/ACP):** Yes
+- **Nivel de comprobaciones:** Recomendado
+
+## Guardarraíles activos
+
+- Pre-commit: sí (`.githooks/pre-commit`; se activa en cada clon con `git config core.hooksPath .githooks`)
+- CI: sí (`.github/workflows/dbv-checks.yml`)
+- Comprobaciones: `dbv-lint.py`, `doc-audit.py`, `agent-audit.py` y `dep-audit.py`
+- Branch protection en CI: no
+- Hooks nativos de plataforma (`guard.py`): no
 
 
 ---

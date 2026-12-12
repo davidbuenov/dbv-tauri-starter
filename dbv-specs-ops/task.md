@@ -1,10 +1,27 @@
-# Backlog - dbv-tauri-starter template-v0.4.0 (Implementación de referencia de la conexión a IAs)
+# Backlog - dbv-tauri-starter (referencia común de las apps de escritorio DBV)
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: Plantilla de inicio de Tauri v2 + dbv-specs-ops con la IA opcional (local, nube con clave en el almacén del SO y agentes por suscripción vía ACP) que sirve de **implementación de referencia** para todas las apps DBV.
-* **Estado actual**: `template-v0.4.0` (2026-10-29). Agentes ACP probados de punta a punta en la app real (Claude Code, Codex, Google Antigravity, GitHub Copilot CLI) y Ollama. 176 tests de Vitest, 78 de Rust y el banco e2e en verde. Framework `dbv-specs-ops` 3.2.0.
-* **Última decisión técnica**: Una sola guía de IA para todas las apps (plantilla de `dbv-specs-ops`, generada en cada app por `scripts/sync-ai.mjs` y mostrada dentro de la app con `guide.js`); nunca se pasa a un agente un flag no documentado (ADR-036 de `memory.md`).
-* **Próximo paso**: Propagar a `dbv-unreal-ai` (v0.2.3) con `node scripts/sync-ai.mjs --apply ../dbv-unreal-ai`; después, `dbv-md-reader` y `dbv-typst-editor`.
+* **Estado actual**: `template-v0.5.2` publicada. Framework `dbv-specs-ops` 3.3.0, nivel Recomendado, en `master` local y sin push.
+* **Última decisión técnica**: una sola guía de IA y una sola conexión a IAs para todas las apps (ADR-036 de `memory.md`).
+* **Próximo paso**: probar el arreglo de `dbv-typst-editor` en el equipo que falla y seguir con la lista de abajo.
+
+## 🗂️ Pendiente, por orden (2026-12-12)
+
+> **Objetivo:** este starter es la referencia de todas las apps de escritorio DBV. La IA y el menú «Temas y colores» son comunes y ajenos a cada proyecto: deben ser **exactamente iguales** en todas.
+
+- [x] **Framework 3.3.0**, nivel **Recomendado**: pre-commit (`.githooks/`) y CI (`dbv-checks.yml`).
+- [x] **Nivel de autonomía del agente** (de `dbv-unreal-ai` y `dbv-md-reader`): probado el 2026-12-12 en la app real con Claude Code, los cinco niveles y una escritura fuera del proyecto, y fusionado en `master` local. «Solo lectura» no edita, «Automático» pregunta antes de ejecutar y «Total» tampoco escribe fuera. Con los demás agentes no se ha probado.
+- [ ] **Menús nativos en macOS** (de `dbv-md-reader` RF-65, `dbv-typst-editor` RF-125 y `dbv-combinar-correspondencia` REQ-13): `native_menu.rs`, `macos_menu.rs`, `nativeMenu.js` y `xattr -cr` en el README. Norma: `docs/NATIVE_DESKTOP_APPS.md` §6, puntos 10 y 10bis.
+- [ ] **Menú «Temas y colores» común** (referencia: `dbv-md-reader` 0.20, RF-49 y RF-50): 10 temas curados y Personalizado, tres botones rápidos en la cabecera, copiar paleta, editor de los 18 colores y aviso de contraste WCAG.
+  - Hoy hay tres copias por separado: `dbv-md-reader/src/themes.js`, `dbv-typst-editor/src/themes/theme.js` y `dbv-combinar-correspondencia/src/theme.js`. El starter y `dbv-unreal-ai` no lo tienen.
+  - Las paletas ya coinciden en las tres (comparadas el 2026-12-12); a `dbv-combinar-correspondencia` le faltan 6 de los 18 colores.
+  - Especificado en `SPECIFICATIONS.md` §3.3 (RF-10 a RF-12). Plan en `implementation_plan.md`, **aprobado el 2026-12-12**.
+- [ ] **`os error 17` al conectar una IA en `dbv-typst-editor`: arreglado, falta probarlo en el equipo que falla** (visto por David en otro PC con Antigravity y Claude Code; en el mismo equipo `dbv-md-reader` funciona).
+  - Causa probable, por lectura del código y sin reproducir: la 0.15.1 guarda con `std::fs::rename` a secas (`src-tauri/src/ai/connections.rs:197` y `ai/store.rs:49`), que falla con `%APPDATA%` virtualizado en MSIX. El starter usa `replace_file` desde la `template-v0.5.0`.
+  - Confirmado por David: está instalada desde la Store y antes lo estuvo con el instalador directo, así que conviven la carpeta real y la redirigida.
+  - Arreglo en el `master` local de `dbv-typst-editor` (`2c800d2`): `replace_file` en `connections.rs`, `store.rs` y `universe_index.rs`. Se prueba en ese equipo al publicar la próxima versión.
+- [ ] **Propagar la IA** (`sync-ai.mjs --check` del 2026-12-12, contra la 0.5.2): `dbv-typst-editor` con 9 ficheros distintos y sin las traducciones de Cursor y OpenCode (**no usar `--apply` tal cual**: borraría `ai_check_proposal`, `ai_release` y `acp_running`, que son suyos y viven en ficheros canónicos; antes hay que sacarlos a un fichero propio); `dbv-unreal-ai` con 3 (`acpSession.js` y dos tests; mirar si son mejoras que deben subir aquí antes de pisarlas); `dbv-md-reader` y `dbv-combinar-correspondencia`, al día.
 
 ## Histórico
 * **template-v0.2.0 (2026-10-03)**: subsistema de IA de tres niveles (resultó ser un esqueleto: ver ADR-035).
@@ -29,7 +46,6 @@
 ## Deuda / Pendiente
 - **Regla Store para MCP / subprocesos externos (ADR-037):** Al empaquetar una app para Microsoft Store que exponga un modo CLI o servidor MCP secundario (`--mcp`) para agentes como Antigravity o Claude Code, es obligatorio declarar `appExecutionAliases` en `gen/windows/bundle.config.json` y resolver el comando a `%LOCALAPPDATA%\Microsoft\WindowsApps\<alias>.exe` con `symlink_metadata` para evitar `Acceso denegado` en `C:\Program Files\WindowsApps`.
 - Sin verificar en Linux y macOS (módulos ES con `import()` en WebKitGTK/WKWebView) ni dentro de un paquete MSIX.
-- `README.en.md` no existe: el enlace «Back to the README» de `docs/IA.en.md` (que viene de la plantilla común) apunta a él.
 - Copilot: el primer mensaje tras instalar la CLI respondió *Internal error* y los siguientes funcionaron; si se repite tras elegir modelo con ⚙️, revisar si su modo ACP acepta `--model`.
 - Las lecciones 33-35 de `dbv-md-reader` siguen en la lista de la cosecha del `task.md` de `dbv-specs-ops`, para su próxima versión.
 - Trazabilidad: `dbv-lint.py` avisa de que los 21 requisitos del starter no tienen `@spec` en tests. Los tests de la IA son canónicos (compartidos con otras apps, cuya numeración difiere) y ya no citan requisitos (ADR-036); el starter necesita sus propios tests de recorrido (p. ej. el banco e2e) etiquetados con sus IDs.
@@ -38,7 +54,7 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
-> **Last update / Última actualización:** 2026-10-29
-> **Exact point / Punto exacto:** `template-v0.4.0` cerrada (código, guía, framework 3.2.0, versión y CHANGELOG).
-> **Pending / Pendiente:** ver «Deuda / Pendiente».
-> **Next step / Próximo paso:** `node scripts/sync-ai.mjs --apply ../dbv-unreal-ai` y ciclo completo de `dbv-unreal-ai` v0.2.3.
+> **Last update / Última actualización:** 2026-12-12
+> **Exact point / Punto exacto:** framework 3.3.0 con el nivel Recomendado, en `master` local y sin push.
+> **Pending / Pendiente:** ver «Pendiente, por orden» y «Deuda / Pendiente».
+> **Next step / Próximo paso:** paso 2 de `implementation_plan.md` (catálogo de temas, RF-10).

@@ -850,7 +850,8 @@ export function createAiApp(deps) {
       }
       if (agentTurn.proposal.files.size) showProposal(agentTurn.proposal, makeChecker());
       if (turn.changes.length) panel.addNode(createChangesCard(turn.changes, { undo: undoDiskChange, open: (relative) => host.openDocument(relative) }));
-      if (turn.result.value?.stopReason === 'cancelled') panel.addNote(t('ai.stopped'));
+      // El agente también cierra así el turno por su cuenta (p. ej. Claude, si se le rechaza salir de «plan»).
+      if (turn.result.value?.stopReason === 'cancelled') panel.addNote(t(cancelled ? 'ai.stopped' : 'ai.agentStopped'));
       diskChanged();
     } catch (error) {
       bubble.finish();

@@ -20,6 +20,17 @@ el prefijo `template-v` en los tags de git (`template-vX.Y.Z`) — deliberadamen
 - **`sync-ai.mjs --check-all <carpeta>`** revisa todas las apps derivadas que haya dentro, sin ninguna lista: las que declaran `Deriva de` en su `project.config.md`. Además, la comprobación avisa si el `aiApp.js` de la app no abre la sesión en un modo que pida permiso.
 - **Para llevarlo a otra app:** copia y adapta `autonomy.js` y, en su `aiApp.js` y `chatPanel.js`, los mismos enganches que los de referencia (`autonomy`, `autoPermission`), las claves `ai.autonomy.*`, `ai.permAuto` y `ai.permAutoDenied`, y los estilos `.ai-panel__autonomy`.
 
+### Added
+- Nivel **Recomendado** de `dbv-specs-ops`: `.githooks/pre-commit` (se activa con `git config core.hooksPath .githooks`) y `.github/workflows/dbv-checks.yml` ejecutan `dbv-lint`, `doc-audit`, `agent-audit` y `dep-audit`.
+- `README.en.md`, la versión en inglés del README, a la que ya enlazaba `docs/IA.en.md`.
+
+### Changed
+- Framework `dbv-specs-ops` 3.3.0.
+
+### Fixed
+- Permiso `core:window:allow-close`, necesario para cerrar la ventana desde el código.
+- El test de los modelos de Antigravity ya no depende de los modelos que ofrezca el `agy` instalado en cada equipo.
+
 ---
 
 ## [template-v0.5.2] — 2026-11-16
