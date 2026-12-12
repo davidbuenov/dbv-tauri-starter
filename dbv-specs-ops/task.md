@@ -4,7 +4,7 @@
 * **Objetivo**: Plantilla de inicio de Tauri v2 + dbv-specs-ops con la IA opcional (local, nube con clave en el almacén del SO y agentes por suscripción vía ACP) que sirve de **implementación de referencia** para todas las apps DBV.
 * **Estado actual**: `template-v0.5.2` publicada. Framework `dbv-specs-ops` 3.3.0, nivel Recomendado, en `master` local y sin push.
 * **Última decisión técnica**: una sola guía de IA y una sola conexión a IAs para todas las apps (ADR-036 de `memory.md`).
-* **Próximo paso**: el `os error 17` de `dbv-typst-editor` y la lista de abajo.
+* **Próximo paso**: probar el arreglo de `dbv-typst-editor` en el equipo que falla y seguir con la lista de abajo.
 
 ## 🗂️ Pendiente, por orden (2026-12-12)
 
@@ -16,10 +16,10 @@
 - [ ] **Menú «Temas y colores» común** (referencia: `dbv-md-reader` 0.20, RF-49 y RF-50): 10 temas curados y Personalizado, tres botones rápidos en la cabecera, copiar paleta, editor de los 18 colores y aviso de contraste WCAG.
   - Hoy hay tres copias por separado: `dbv-md-reader/src/themes.js`, `dbv-typst-editor/src/themes/theme.js` y `dbv-combinar-correspondencia/src/theme.js`. El starter y `dbv-unreal-ai` no lo tienen.
   - Traerlo aquí como canónico, con las claves de `localStorage` y los tokens propios de cada app fuera del fichero común, y propagarlo con el script de sincronización.
-- [ ] **Error a revisar · `os error 17` al conectar una IA en `dbv-typst-editor`** (visto por David en otro PC con Antigravity y Claude Code; en el mismo equipo `dbv-md-reader` funciona).
+- [ ] **`os error 17` al conectar una IA en `dbv-typst-editor`: arreglado en código, falta probarlo en el equipo que falla** (visto por David en otro PC con Antigravity y Claude Code; en el mismo equipo `dbv-md-reader` funciona).
   - Causa probable, por lectura del código y sin reproducir: la 0.15.1 guarda con `std::fs::rename` a secas (`src-tauri/src/ai/connections.rs:197` y `ai/store.rs:49`), que falla con `%APPDATA%` virtualizado en MSIX. El starter usa `replace_file` desde la `template-v0.5.0`.
-  - Arreglo: `sync-ai.mjs --apply ../dbv-typst-editor` trae `connections.rs`; `store.rs` no es canónico y se corrige a mano. Revisar también los `rename` de `ai/fonts.rs:262` y `commands/universe_index.rs:225`. Comprobarlo con el MSIX en el equipo que falla.
-- [ ] **Propagar la IA** (`sync-ai.mjs --check` del 2026-12-12, contra la 0.5.2): `dbv-typst-editor` con 9 ficheros distintos y sin las traducciones de Cursor y OpenCode; `dbv-unreal-ai` con 3 (`acpSession.js` y dos tests; mirar si son mejoras que deben subir aquí antes de pisarlas); `dbv-md-reader` y `dbv-combinar-correspondencia`, al día.
+  - Arreglo en la rama local `fix/ia-os-error-17-store` de `dbv-typst-editor`: `replace_file` en `connections.rs`, `store.rs` y `universe_index.rs`. Falta probar el MSIX en ese equipo, fusionar y publicar.
+- [ ] **Propagar la IA** (`sync-ai.mjs --check` del 2026-12-12, contra la 0.5.2): `dbv-typst-editor` con 9 ficheros distintos y sin las traducciones de Cursor y OpenCode (**no usar `--apply` tal cual**: borraría `ai_check_proposal`, `ai_release` y `acp_running`, que son suyos y viven en ficheros canónicos; antes hay que sacarlos a un fichero propio); `dbv-unreal-ai` con 3 (`acpSession.js` y dos tests; mirar si son mejoras que deben subir aquí antes de pisarlas); `dbv-md-reader` y `dbv-combinar-correspondencia`, al día.
 
 ## Histórico
 * **template-v0.2.0 (2026-10-03)**: subsistema de IA de tres niveles (resultó ser un esqueleto: ver ADR-035).
@@ -55,4 +55,4 @@
 > **Last update / Última actualización:** 2026-12-12
 > **Exact point / Punto exacto:** framework 3.3.0 con el nivel Recomendado, en `master` local y sin push.
 > **Pending / Pendiente:** ver «Pendiente, por orden» y «Deuda / Pendiente».
-> **Next step / Próximo paso:** arreglar el `os error 17` de `dbv-typst-editor`; después, probar `nivel-autonomia-y-familia` con un agente real.
+> **Next step / Próximo paso:** probar `nivel-autonomia-y-familia` con un agente real.

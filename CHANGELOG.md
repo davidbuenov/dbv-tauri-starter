@@ -20,6 +20,7 @@ el prefijo `template-v` en los tags de git (`template-vX.Y.Z`) — deliberadamen
 
 ### Fixed
 - Permiso `core:window:allow-close`, necesario para cerrar la ventana desde el código.
+- El test de los modelos de Antigravity ya no depende de los modelos que ofrezca el `agy` instalado en cada equipo.
 
 ---
 
