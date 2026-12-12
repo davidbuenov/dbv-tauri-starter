@@ -4,7 +4,9 @@
 
 ## 🗂️ En curso / Próximos pasos (tras v3.3.0)
 
-- [ ] **Benchmark con Claude (cuando recupere créditos):** ampliar `docs/BENCHMARKS.md` completando la comparativa de 3 brazos (`plain`, `v3.2.0`, `framework`, `--reps 3`) con Claude Sonnet sobre los 11 escenarios de `evals/traps/`.
+- [x] **Benchmark con Claude:** Sonnet (65 ejecuciones válidas) y Haiku (88), con v3.0.0, v3.2.0 y v3.3.0, en `docs/BENCHMARKS.md`.
+- [x] **Actualización probada** en un proyecto de prueba v3.2.0 (Haiku) y en `dbv-tauri-starter`; los dos fallos encontrados se corrigen en la v3.3.1.
+- [ ] **Publicar la v3.3.1** (commit listo en local) y limpiar `dbv-tauri-starter` de los ficheros propios del framework que trajo el subtree.
 - [ ] **Starter:** probar con un agente real y fusionar la rama `nivel-autonomia-y-familia` de `dbv-tauri-starter`; llevar a las apps derivadas el arreglo de permisos de la `template-v0.5.2`.
 - [ ] **12 lecciones de escritorio e IA** por convertir en reglas. Las más graves: escapes con barra invertida corrompidos por el shell y exfiltración por imagen Markdown en la salida de un modelo → [tasks/2026-10-19-lecciones-escritorio.md](tasks/2026-10-19-lecciones-escritorio.md)
 
@@ -27,4 +29,4 @@
 
 > **Última actualización:** 2026-12-12
 > **Punto exacto:** v3.3.0 publicada en `master` con tag y Release.
-> **Próximo paso:** ampliar `docs/BENCHMARKS.md` con Claude Sonnet cuando recupere créditos, o continuar con `dbv-tauri-starter` (`nivel-autonomia-y-familia`).
+> **Próximo paso:** publicar la v3.3.1 y después actualizar las apps derivadas.
