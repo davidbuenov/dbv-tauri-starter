@@ -10,7 +10,7 @@
 
 > **Objetivo:** este starter es la referencia de todas las apps de escritorio DBV. La IA y el menú «Temas y colores» son comunes y ajenos a cada proyecto: deben ser **exactamente iguales** en todas.
 
-- [x] **Framework 3.3.0**, nivel **Recomendado**: pre-commit (`.githooks/`) y CI (`dbv-checks.yml`).
+- [x] **Framework 3.3.1**, nivel **Recomendado**, con los comandos de fase en la raíz y sin los ficheros propios del repositorio del framework: pre-commit (`.githooks/`) y CI (`dbv-checks.yml`).
 - [x] **Nivel de autonomía del agente** (de `dbv-unreal-ai` y `dbv-md-reader`): probado el 2026-12-12 en la app real con Claude Code, los cinco niveles y una escritura fuera del proyecto, y fusionado en `master` local. «Solo lectura» no edita, «Automático» pregunta antes de ejecutar y «Total» tampoco escribe fuera. Con los demás agentes no se ha probado.
 - [ ] **Menús nativos en macOS** (de `dbv-md-reader` RF-65, `dbv-typst-editor` RF-125 y `dbv-combinar-correspondencia` REQ-13): `native_menu.rs`, `macos_menu.rs`, `nativeMenu.js` y `xattr -cr` en el README. Norma: `docs/NATIVE_DESKTOP_APPS.md` §6, puntos 10 y 10bis.
 - [ ] **Menú «Temas y colores» común** (referencia: `dbv-md-reader` 0.20, RF-49 y RF-50): 10 temas curados y Personalizado, tres botones rápidos en la cabecera, copiar paleta, editor de los 18 colores y aviso de contraste WCAG.

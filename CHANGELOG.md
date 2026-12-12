@@ -22,10 +22,12 @@ el prefijo `template-v` en los tags de git (`template-vX.Y.Z`) — deliberadamen
 
 ### Added
 - Nivel **Recomendado** de `dbv-specs-ops`: `.githooks/pre-commit` (se activa con `git config core.hooksPath .githooks`) y `.github/workflows/dbv-checks.yml` ejecutan `dbv-lint`, `doc-audit`, `agent-audit` y `dep-audit`.
+- Comandos de fase de Claude Code en la raíz (`.claude/commands/`): `/spec`, `/plan`, `/build`, `/test`, `/code-simplify`, `/ship` y `/maintain`.
+- `scripts/sync-dbv-specs-ops.sh`: actualiza el framework y descarta esos ficheros; lo usa también la sincronización semanal.
 - `README.en.md`, la versión en inglés del README, a la que ya enlazaba `docs/IA.en.md`.
 
 ### Changed
-- Framework `dbv-specs-ops` 3.3.0.
+- Framework `dbv-specs-ops` 3.3.1, sin los ficheros que son solo de su repositorio (`tasks/`, `tests/` y `memory.archive.md`).
 
 ### Fixed
 - Permiso `core:window:allow-close`, necesario para cerrar la ventana desde el código.

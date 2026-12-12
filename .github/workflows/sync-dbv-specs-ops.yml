@@ -36,7 +36,7 @@ jobs:
         run: |
           set -e
           BEFORE=$(git rev-parse HEAD)
-          git subtree pull --prefix=dbv-specs-ops https://github.com/davidbuenov/dbv-specs-ops.git master --squash -m "chore: sync dbv-specs-ops framework"
+          sh scripts/sync-dbv-specs-ops.sh
           AFTER=$(git rev-parse HEAD)
           if [ "$BEFORE" = "$AFTER" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"

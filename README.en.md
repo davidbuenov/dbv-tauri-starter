@@ -15,7 +15,7 @@
 [![AI](https://img.shields.io/badge/AI-Local_%7C_API_%7C_Subscription-8250df?style=flat&logo=openai&logoColor=white)](./docs/IA.en.md)
 [![ACP](https://img.shields.io/badge/ACP-Agent_Client_Protocol-1A1A1A?style=flat&logoColor=white)](https://agentclientprotocol.com)
 [![Vitest](https://img.shields.io/badge/Vitest-tests-6E9F18?style=flat&logo=vitest&logoColor=white)](https://vitest.dev)
-[![framework](https://img.shields.io/badge/framework-dbv--specs--ops_3.3.0-24292e?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-specs-ops)
+[![framework](https://img.shields.io/badge/framework-dbv--specs--ops_3.3.1-24292e?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-specs-ops)
 > *A starting point for turning any idea (or an existing web app) into a cross-platform native desktop application, with the [dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops) engineering framework already integrated and an optional AI ready to use.*
 
 Project template: **Tauri v2 + the system's native WebView (WebView2/WebKitGTK/WKWebView) + Vanilla JS**, with `dbv-specs-ops` vendored in `dbv-specs-ops/` through `git subtree` and enabled for Claude Code, Codex, Copilot, Gemini CLI, Antigravity and Windsurf.
