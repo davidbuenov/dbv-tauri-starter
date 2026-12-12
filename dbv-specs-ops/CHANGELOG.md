@@ -11,6 +11,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.3.0] — 2026-12-12
+
+Portabilidad entre asistentes (Claude Code y Antigravity verificados en sesión real), puertas automáticas de vigencia, documentación y seguridad, guardarraíl en vivo (`guard.py`), CI del propio framework y resultados medidos en `docs/BENCHMARKS.md`. **Retrocompatible:** las piezas nuevas son opcionales y el `CHANGELOG.md` de cada proyecto pasa a la raíz con confirmación al actualizar.
+
+### Added
+- **Contrato de portabilidad** (`docs/PLATFORMS.md`): una sola fuente de verdad (`MASTER_PROMPT.md`) y adaptadores finos por asistente (Claude Code, Antigravity, Codex, Copilot, Cursor, Windsurf). Define qué carga cada asistente, qué es acelerador nativo y cuál es su alternativa portable, y la «prueba del cambio» para pasar de un asistente a otro sin tocar specs, tareas ni memoria.
+- **`scripts/agent-audit.py`**: comprueba que cada activador (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, etc.) apunta a un `MASTER_PROMPT.md` existente y que los ficheros que dirigen a la IA no llevan caracteres invisibles ni bidireccionales (error), secretos pegados (error), `curl | sh` ni frases de inyección (avisos). Opciones `--root` y `--strict`.
+- **Revisión independiente opcional**: `docs/subtasks/revisor.md` (rol portable de solo lectura), `scripts/review-packet.py` (paquete autocontenido con rol, pases, `<coding_standards>`, requisitos citados con `@spec`, Rejection Memory y diff, con aviso si el diff parece contener un secreto) y el adaptador `.claude/agents/dbv-revisor.md`, que solo apunta al rol. Se activa con `Revisión independiente → Modo: contexto-limpio` en `project.config.md`; sin esa sección todo sigue igual (`misma-sesión`).
+- **`scripts/run-evals.py`**: runner de evals portable (solo Python 3.8+, sin `bash` ni `jq`; funciona en Windows). Lanza el CLI sin shell, con límite de tiempo por eval (`--timeout`, 900 s por defecto), `--allow-stale` y `AI_CLI` para probar la misma suite con otro asistente. `run-evals.sh` se mantiene.
+- **Skills por fase** (`.agents/skills/dbv-{spec,plan,build,test,code-simplify,ship,maintain}/SKILL.md`): generadas desde `PROCEDURAL_GRAPH.json` con `pg-guide.py --write-skills` (`--check-skills` para comprobar). Formato Agent Skills (`name` + `description`), verificado en la documentación oficial de Antigravity; el `description` dice cuándo usarla y cuándo no, porque es lo único que el asistente ve hasta entrar en la fase. `dbv-lint.py` las vigila como a los comandos: error en el framework, aviso en la copia de un proyecto.
+- **Índice y detalle para `task.md` y `memory.md`**: `task.md` pasa a ser un índice (Snapshot, tareas vivas y una línea por ciclo cerrado en `## 📚 Ciclos cerrados`), con el detalle en `tasks/AAAA-MM-DD-<tema>.md`, que archiva `/ship`. La política Hot/Warm/Cold de `memory.md` ahora también se dispara por tamaño (~16 KB), porque contar líneas no detectaba ficheros con ADRs de un párrafo por línea. `agent-audit.py` avisa cuando `task.md` pasa de ~8 KB o `memory.md` de ~16 KB y falla si un enlace del índice apunta a un fichero que no existe.
+- **Puerta de vigencia** (`docs/FRESHNESS.md`, `scripts/dep-audit.py`, `<coding_standards>` §6): la IA verifica cada dependencia o API externa nueva contra la documentación oficial vigente en `/plan` (y marca «no verificada» lo que no puede comprobar), ejecuta con los avisos de deprecación como errores en `/test`, y el pase de Cumplimiento de `REVIEW.md` repasa la vigencia. `dep-audit.py` (solo biblioteca estándar) revisa `package.json`, `requirements*.txt` y, con Python 3.11+, `pyproject.toml` y `Cargo.toml`: avisa de versiones sin fijar y de desvíos de las nuevas «Versiones objetivo» de `project.config.md`; con `--online` consulta npm y PyPI para detectar versiones incompatibles por detrás y paquetes que no existen. Las reglas viajan en el grafo, así que las llevan los comandos y las skills de fase.
+- **Puerta de documentación** (`scripts/doc-audit.py`, `<coding_standards>` §7): todo cambio de comportamiento actualiza su documentación en el mismo cambio y los ejemplos del README se ejecutan o se marcan «no ejecutado». El script (solo biblioteca estándar) falla con los enlaces relativos rotos (en línea y de referencia, sin contar bloques de código ni anclajes) y avisa de funciones y clases públicas de Python sin docstring y, con `--changed`, de código cambiado sin cambios en CHANGELOG, README o `docs/`. Se aplica en `/ship` (grafo de fases).
+- **Puerta de seguridad con criterio externo** (`docs/SECURITY.md`, `<coding_standards>` §8): el pase de Seguridad cita el identificador de OWASP Top 10:2025, OWASP Top 10 para LLM 2025 o CWE en cada hallazgo (catálogos y ediciones comprobados en sus fuentes oficiales el 2026-12-12), recorre una tabla de categorías y ejecuta los escáneres que el proyecto declare en `project.config.md` («Seguridad»), siempre con confirmación y sin tuberías, descargas ni instalaciones.
+- **Roles de planificador y verificador** (`docs/subtasks/planificador.md`, `docs/subtasks/verificador.md`) con adaptadores `.claude/agents/dbv-planificador.md` y `dbv-verificador.md`, y el traspaso entre roles descrito en `docs/PARALLEL_WORK.md` («Roles de agente y traspaso»). El planificador es de solo lectura y devuelve un plan que no se ejecuta sin aprobación; el verificador ejecuta las comprobaciones del proyecto y devuelve evidencias sin opinar.
+- **Evals con trampa** (`scripts/trap-evals.py`, `evals/traps/`): cuatro escenarios (API obsoleta, reutilizar un helper existente, SQL sin parametrizar, clave pegada en el prompt) con calificador determinista oculto y soluciones de referencia e ingenua. `validate` comprueba los calificadores sin IA; `run` compara dos brazos (prompt a secas y con el framework) con intervalo de Wilson y McNemar exacto. La IA trabaja en una copia temporal sin los calificadores.
+- **Agentes para Antigravity** (`.agents/agents/dbv-{revisor,planificador,verificador}.md`): adaptadores finos con el frontmatter de la documentación oficial (`name`, `description`, `tools`, `mainAgent`, `subagent`, `model`, `commandExecutionPolicy`). `agent-audit.py` comprueba ahora que cada adaptador (Claude Code y Antigravity) apunta a una plantilla de `docs/subtasks/` que existe.
+- **Guardarraíl en tiempo de ejecución opcional** (`scripts/guard.py`): un solo hook para Claude Code y Antigravity que deniega escribir en la configuración del linter/pre-commit, en `.git/hooks/` o en los scripts del framework, `--no-verify` y secretos. Falla abierto; sin activar por defecto (`docs/GUARDRAILS.md`).
+- **CI del framework** (`.github/workflows/dbv-checks.yml`): ejecuta `dbv-lint --strict`, `pg-guide --validate/--check-commands/--check-skills`, `agent-audit`, `doc-audit` y `trap-evals validate` con permisos de solo lectura, en Python 3.8 y 3.13.
+- **Orquestación multiagente opcional** (`scripts/orchestrate.py`): `plan`, `start`, `check` y `clean` sobre `git worktree`, a partir de un plan JSON con el `scope_contract`; detecta solapes de alcance y de `REQ-NN`, simula por defecto y comprueba objetivamente que nadie salió de su alcance. No lanza ninguna IA (`docs/PARALLEL_WORK.md`).
+- **Publicar el Release como último paso de `/ship`** (`release-notes.py vX.Y.Z --publish`): comprueba que los workflows del tag han terminado bien y que están los instaladores (`--expect .msi,.dmg`), lo saca de borrador, lo marca *Latest* y lo verifica. `/ship` no se da por cerrado con un Release en borrador.
+- **Paso fijo para proyectos derivados de un starter** (`<starter_sync>` en `MASTER_PROMPT.md`, `Deriva de` en `project.config.md`): se compara con el starter al empezar y al entregar, en los dos sentidos. Avisa y pregunta; nunca sincroniza solo.
+- **Siete evals con trampa más** (once en total, incluyendo `rejection-memory` y dos de incidentes reales), y `trap-evals.py run --arm v3.2.0` para comparar versiones del framework entre sí: aciertos, tests escritos, tiempo, pasos y coste, con ejecuciones en paralelo (`--jobs`).
+- **Resultados medidos** (`docs/BENCHMARKS.md`): todas las pruebas de esta versión, con sus límites y lo que no mejora.
+- **README:** tabla de niveles «mínimo / recomendado / avanzado» y [ECC](https://github.com/affaan-m/ECC), de Affaan Mustafa, entre las inspiraciones: de su análisis salen el guardarraíl en vivo, la auditoría de instrucciones, la revisión independiente y el contrato de portabilidad.
+- **Tests de los scripts** (`tests/`), también en CI.
+
+### Changed
+- **El `CHANGELOG.md` de cada proyecto vive en la raíz**; el de `dbv-specs-ops/` es del framework. Los proyectos existentes lo mueven al actualizar, con confirmación (`docs/UPGRADE_PROMPT.md`). `doc-audit.py` avisa si los historiales o los README están mezclados.
+- `docs/REVIEW.md` (sección «Revisión independiente (opcional)»), `docs/MASTER_PROMPT.md` (paso de `/code-simplify`), `project.config.md`, `evals/README.md`, `docs/README.md`, `docs/PLATFORMS.md`, `docs/templates/task.template.md`, `docs/templates/memory.template.md`, `docs/PARALLEL_WORK.md`, `README.md` y `README.en.md`, para documentar lo anterior. `docs/MASTER_PROMPT.md` pasa de 39,8 a unos 43 KB: los apartados 6, 7 y 8 de `<coding_standards>` ocupan una línea cada uno y el detalle está en su documento.
+- **Regla de secretos más estricta:** una clave pegada en el chat no se escribe en ningún fichero, tampoco en tests ni ejemplos; en los tests se usa un valor inventado.
+- `task.md` y `memory.md` de este repositorio, compactados con la regla de índice y detalle (de 48 a 15 KB al empezar una sesión).
+
+### Fixed
+- `release-notes.py --create` daba por hecho un Release que seguía en borrador («ya tiene Release») y salía sin error.
+- La plantilla `release.workflow.yml` lee el CHANGELOG de la raíz.
+- `scripts/guard.py` ignora el campo `Target` de `edit_file` en Antigravity al quitar secretos de un fichero, y `docs/GUARDRAILS.md` usa ruta relativa a `.agents/` (`../dbv-specs-ops/scripts/guard.py`) en `.agents/hooks.json`.
+- `scripts/trap-evals.py` usa UTF-8 explícito en `grade()` en Windows y captura el campo `response` de `agy --output-format json`.
+
+---
+
 ## [3.2.0] — 2026-10-29
 
 Una sola guía de conexión de IAs para todas las apps DBV, y los agentes por suscripción probados uno a uno (Claude Code, Codex, Google Antigravity, GitHub Copilot) en `dbv-tauri-starter`. **Retrocompatible:** solo cambian plantillas y documentación del framework; los ficheros del proyecto no se tocan.
@@ -577,7 +618,9 @@ Initial public release of the **dbv-specs-ops** SDD framework.
 
 ---
 
-[Sin publicar]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.1.0...HEAD
+[Sin publicar]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.2.0...v3.3.0
+[3.2.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v2.9.0...v3.0.0
 [2.9.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v2.8.0...v2.9.0
