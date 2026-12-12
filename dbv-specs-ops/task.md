@@ -15,10 +15,12 @@
 - [ ] **Menús nativos en macOS** (de `dbv-md-reader` RF-65, `dbv-typst-editor` RF-125 y `dbv-combinar-correspondencia` REQ-13): `native_menu.rs`, `macos_menu.rs`, `nativeMenu.js` y `xattr -cr` en el README. Norma: `docs/NATIVE_DESKTOP_APPS.md` §6, puntos 10 y 10bis.
 - [ ] **Menú «Temas y colores» común** (referencia: `dbv-md-reader` 0.20, RF-49 y RF-50): 10 temas curados y Personalizado, tres botones rápidos en la cabecera, copiar paleta, editor de los 18 colores y aviso de contraste WCAG.
   - Hoy hay tres copias por separado: `dbv-md-reader/src/themes.js`, `dbv-typst-editor/src/themes/theme.js` y `dbv-combinar-correspondencia/src/theme.js`. El starter y `dbv-unreal-ai` no lo tienen.
-  - Traerlo aquí como canónico, con las claves de `localStorage` y los tokens propios de cada app fuera del fichero común, y propagarlo con el script de sincronización.
-- [ ] **`os error 17` al conectar una IA en `dbv-typst-editor`: arreglado en código, falta probarlo en el equipo que falla** (visto por David en otro PC con Antigravity y Claude Code; en el mismo equipo `dbv-md-reader` funciona).
+  - Las paletas ya coinciden en las tres (comparadas el 2026-12-12); a `dbv-combinar-correspondencia` le faltan 6 de los 18 colores.
+  - Especificado en `SPECIFICATIONS.md` §3.3 (RF-10 a RF-12). Plan en `implementation_plan.md`, **pendiente de aprobación**.
+- [ ] **`os error 17` al conectar una IA en `dbv-typst-editor`: arreglado, falta probarlo en el equipo que falla** (visto por David en otro PC con Antigravity y Claude Code; en el mismo equipo `dbv-md-reader` funciona).
   - Causa probable, por lectura del código y sin reproducir: la 0.15.1 guarda con `std::fs::rename` a secas (`src-tauri/src/ai/connections.rs:197` y `ai/store.rs:49`), que falla con `%APPDATA%` virtualizado en MSIX. El starter usa `replace_file` desde la `template-v0.5.0`.
-  - Arreglo en la rama local `fix/ia-os-error-17-store` de `dbv-typst-editor`: `replace_file` en `connections.rs`, `store.rs` y `universe_index.rs`. Falta probar el MSIX en ese equipo, fusionar y publicar.
+  - Confirmado por David: está instalada desde la Store y antes lo estuvo con el instalador directo, así que conviven la carpeta real y la redirigida.
+  - Arreglo en el `master` local de `dbv-typst-editor` (`2c800d2`): `replace_file` en `connections.rs`, `store.rs` y `universe_index.rs`. Se prueba en ese equipo al publicar la próxima versión.
 - [ ] **Propagar la IA** (`sync-ai.mjs --check` del 2026-12-12, contra la 0.5.2): `dbv-typst-editor` con 9 ficheros distintos y sin las traducciones de Cursor y OpenCode (**no usar `--apply` tal cual**: borraría `ai_check_proposal`, `ai_release` y `acp_running`, que son suyos y viven en ficheros canónicos; antes hay que sacarlos a un fichero propio); `dbv-unreal-ai` con 3 (`acpSession.js` y dos tests; mirar si son mejoras que deben subir aquí antes de pisarlas); `dbv-md-reader` y `dbv-combinar-correspondencia`, al día.
 
 ## Histórico

@@ -61,6 +61,22 @@
 - [x] **RF-IA-07 — Adaptable por quien usa la plantilla:** `src/ai/appInfo.js`, `TEXT_EXTENSIONS`, `SERVICE` (almacén de claves), `check.rs`, `buildAiHost` y `demo_workspace` son los puntos de adaptación, listados en `docs/IA.md` («Qué adaptar»).
 - [x] **RNF-IA.5 — Solo escritorio:** la IA no se compila en móvil (`cfg(desktop)`).
 
+### 3.3. Menú «Temas y colores» común a todas las apps DBV (especificado 2026-12-12)
+*Referencia visual y funcional: el diálogo de `dbv-md-reader` 0.20 (sus RF-49 y RF-50). El menú es el mismo en todas las apps; ninguna lo reimplementa.*
+
+- [ ] **RF-10 — Catálogo común de temas:** 10 temas curados (Oscuro, Claro, Sepia, Alto contraste, Nord, Dracula, Catppuccin Mocha, Catppuccin Latte, Solarized Dark, Gruvbox Dark) y Personalizado, con los 18 colores que ya comparten `dbv-md-reader` y `dbv-typst-editor`.
+  - Se aplica antes de pintar, sin parpadeo, y se guarda. Un cambio en una ventana llega a las demás de la misma app.
+  - Sin tema guardado, sigue el claro u oscuro del sistema, salvo que la app fije otro por defecto.
+  - Los colores guardados se validan como `#rrggbb` contra una lista cerrada de nombres. Cualquier otro valor se descarta.
+  - *Aceptación:* test de contraste en cada tema curado (texto principal ≥ 4,5:1; texto secundario y colores de código ≥ 3:1), test de valores manipulados y el panel de IA legible en los 11 temas.
+- [ ] **RF-11 — Diálogo «Temas y colores» y botones rápidos:** tarjetas con muestra, tres botones de la cabecera configurables, «Copiar paleta desde… · Copiar y activar», editor de los 18 colores y nota de contraste WCAG en vivo.
+  - Se usa entero con teclado (flechas, Inicio, Fin, Escape) y cabe en 640×520 con su propio scroll. Textos en español e inglés.
+  - *Aceptación:* banco e2e que activa un tema desde una tarjeta y desde un botón rápido, reasigna un botón, copia una paleta, edita un color, recarga y comprueba que todo se conserva.
+- [ ] **RF-12 — Una sola fuente, propagada:** los ficheros del menú son canónicos, viven en `src/theme/` de este repo y `scripts/sync-ai.mjs` los comprueba y los copia a cada app.
+  - Lo propio de cada app va en `src/theme/themeConfig.js`, que el script nunca toca: claves de `localStorage`, tema y botones por defecto, y colores extra (p. ej. las alertas de `dbv-md-reader`).
+  - Adoptarlo no hace perder a nadie su tema, sus botones ni su Personalizado.
+  - *Aceptación:* `--check` detecta una copia modificada y `--apply` la repara sin tocar `themeConfig.js`.
+
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 *Enlace directo con `ARCHITECTURE.md`.*
 
