@@ -15,7 +15,12 @@
 - **Technologies / Stack:** [e.g. FastAPI, React, PostgreSQL]
 - **Agent Readiness (Web):** [Yes / No / Not Applicable]
 - **Desktop AI Assistant (Local/Cloud/ACP):** [Yes / No / Not Applicable]
-- **Framework Version:** 3.2.0
+- **Framework Version:** 3.3.0
+
+<!-- Optional, only if the project was created from a starter (see <starter_sync> in MASTER_PROMPT.md):
+- Deriva de: https://github.com/davidbuenov/dbv-tauri-starter
+- Última sincronización: template-v0.5.2
+-->
 
 
 ---
@@ -91,6 +96,19 @@ Use the fields above to generate it. Always include the framework credit line.
 - Pre-commit: no
 - Linter dbv-lint.py (en /code-simplify): sí
 - Branch protection en CI: no
+
+## Revisión independiente
+<!-- Opcional — ver docs/REVIEW.md § Revisión independiente -->
+- Modo: misma-sesión <!-- misma-sesión | contexto-limpio -->
+
+## Versiones objetivo
+<!-- Opcional — ver docs/FRESHNESS.md. `dep-audit.py` las contrasta con los manifiestos. -->
+- Runtime: <p. ej. Node 22 LTS, Python 3.12, Rust 1.85>
+- <paquete>: <versión mayor objetivo>
+
+## Seguridad
+<!-- Opcional — ver docs/SECURITY.md. Comandos de escáneres que quieres ejecutar en /code-simplify; la IA pide confirmación antes de ejecutarlos. -->
+- Escáneres: <p. ej. `gitleaks ...`, `npm audit`, `pip-audit`>
 
 ## Release de GitHub
 <!-- Opcional — lo rellena /ship la primera vez; ver docs/MASTER_PROMPT.md (Fase 6) -->

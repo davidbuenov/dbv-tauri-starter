@@ -1,12 +1,57 @@
 # Changelog — dbv-specs-ops (English)
 
 English release notes for this framework. They are the first half of each GitHub Release
-(`scripts/release-notes.py` puts them above the Spanish text). Versions 3.2.0, 3.1.0 and 3.0.0 are
+(`scripts/release-notes.py` puts them above the Spanish text). Versions 3.3.0, 3.2.0, 3.1.0 and 3.0.0 are
 translated in full; earlier ones are condensed. The detailed reference, in Spanish, is
 [CHANGELOG.md](./CHANGELOG.md).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
+
+---
+
+## [Unreleased]
+
+---
+
+## [3.3.0] — 2026-12-12
+
+Cross-assistant portability (Claude Code and Antigravity verified in live sessions), automated freshness, documentation and security gates, optional runtime guardrail (`guard.py`), framework CI and measured results in `docs/BENCHMARKS.md`. **Backward compatible:** new pieces are optional, and each project's `CHANGELOG.md` moves to the root after confirmation on upgrade.
+
+### Added
+- **Portability contract** (`docs/PLATFORMS.md`): one source of truth (`MASTER_PROMPT.md`) and thin per-assistant adapters (Claude Code, Antigravity, Codex, Copilot, Cursor, Windsurf). It defines what each assistant loads, what is a native accelerator and its portable alternative, and the "switch test" for moving between assistants without touching specs, tasks or memory.
+- **`scripts/agent-audit.py`**: checks that every activation file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, etc.) points to an existing `MASTER_PROMPT.md`, and that the files steering the AI carry no hidden or bidirectional characters (error), pasted secrets (error), `curl | sh` or injection phrases (warnings). Options `--root` and `--strict`.
+- **Optional independent review**: `docs/subtasks/revisor.md` (portable read-only role), `scripts/review-packet.py` (self-contained packet with role, passes, `<coding_standards>`, requirements cited with `@spec`, Rejection Memory and the diff, warning if the diff looks like it holds a secret) and the `.claude/agents/dbv-revisor.md` adapter, which only points to the role. Enabled with `Revisión independiente → Modo: contexto-limpio` in `project.config.md`; without that section nothing changes (`misma-sesión`).
+- **`scripts/run-evals.py`**: portable evals runner (Python 3.8+ only, no `bash` or `jq`; works on Windows). It launches the CLI without a shell, with a per-eval timeout (`--timeout`, 900 s by default), `--allow-stale` and `AI_CLI` to run the same suite against another assistant. `run-evals.sh` stays.
+- **Per-phase skills** (`.agents/skills/dbv-{spec,plan,build,test,code-simplify,ship,maintain}/SKILL.md`): generated from `PROCEDURAL_GRAPH.json` with `pg-guide.py --write-skills` (`--check-skills` to verify). Agent Skills format (`name` + `description`), checked against Antigravity's official documentation; the `description` says when to use it and when not to, since it is all the assistant sees until it enters the phase. `dbv-lint.py` guards them like the commands: error in the framework, warning in a project's copy.
+- **Index and detail for `task.md` and `memory.md`**: `task.md` becomes an index (Snapshot, live tasks and one line per closed cycle under `## 📚 Ciclos cerrados`), with the detail in `tasks/AAAA-MM-DD-<topic>.md`, archived by `/ship`. The Hot/Warm/Cold policy for `memory.md` now also triggers on size (~16 KB), because counting lines missed files whose ADRs are a paragraph per line. `agent-audit.py` warns when `task.md` passes ~8 KB or `memory.md` ~16 KB and fails if an index link points to a missing file.
+- **Currency gate** (`docs/FRESHNESS.md`, `scripts/dep-audit.py`, `<coding_standards>` §6): the AI verifies every new dependency or external API against current official documentation in `/plan` (marking what it cannot check as "not verified"), runs with deprecation warnings as errors in `/test`, and the Compliance pass of `REVIEW.md` checks currency. `dep-audit.py` (standard library only) reads `package.json`, `requirements*.txt` and, on Python 3.11+, `pyproject.toml` and `Cargo.toml`: it warns about unpinned versions and drift from the new "Versiones objetivo" in `project.config.md`; with `--online` it queries npm and PyPI to find incompatible versions behind and packages that do not exist. The rules travel in the graph, so the commands and phase skills carry them.
+- **Documentation gate** (`scripts/doc-audit.py`, `<coding_standards>` §7): every behaviour change updates its documentation in the same change, and README examples are either run or marked "not run". The script (standard library only) fails on broken relative links (inline and reference style, ignoring code blocks and anchors) and warns about public Python functions and classes without a docstring and, with `--changed`, about code changed with no change to CHANGELOG, README or `docs/`. Applied in `/ship` (phase graph).
+- **Security gate with an external yardstick** (`docs/SECURITY.md`, `<coding_standards>` §8): the Security pass cites an OWASP Top 10:2025, OWASP Top 10 for LLMs 2025 or CWE identifier in every finding (catalogues and editions checked against their official sources on 2026-12-12), walks a category table and runs the scanners the project declares in `project.config.md` ("Seguridad"), always with confirmation and without pipes, downloads or installs.
+- **Planner and verifier roles** (`docs/subtasks/planificador.md`, `docs/subtasks/verificador.md`) with `.claude/agents/dbv-planificador.md` and `dbv-verificador.md` adapters, and the hand-over between roles described in `docs/PARALLEL_WORK.md` ("Roles de agente y traspaso"). The planner is read-only and returns a plan that is not executed without approval; the verifier runs the project's checks and returns evidence without opining.
+- **Trap evals** (`scripts/trap-evals.py`, `evals/traps/`): four scenarios (deprecated API, reusing an existing helper, unparameterised SQL, a key pasted in the prompt) with a hidden deterministic grader and reference and naive solutions. `validate` checks the graders without any AI; `run` compares two arms (plain prompt and with the framework) with a Wilson interval and an exact McNemar test. The AI works in a temporary copy without the graders.
+- **Agents for Antigravity** (`.agents/agents/dbv-{revisor,planificador,verificador}.md`): thin adapters with the frontmatter from the official documentation (`name`, `description`, `tools`, `mainAgent`, `subagent`, `model`, `commandExecutionPolicy`). `agent-audit.py` now checks that every adapter (Claude Code and Antigravity) points to an existing `docs/subtasks/` template.
+- **Optional runtime guard** (`scripts/guard.py`): one hook for Claude Code and Antigravity that denies writes to linter/pre-commit config, `.git/hooks/` or the framework scripts, `--no-verify`, and secrets. Fails open; off by default (`docs/GUARDRAILS.md`).
+- **Framework CI** (`.github/workflows/dbv-checks.yml`): runs `dbv-lint --strict`, `pg-guide --validate/--check-commands/--check-skills`, `agent-audit`, `doc-audit` and `trap-evals validate` with read-only permissions, on Python 3.8 and 3.13.
+- **Optional multi-agent orchestration** (`scripts/orchestrate.py`): `plan`, `start`, `check` and `clean` over `git worktree`, from a JSON plan carrying the `scope_contract`; it detects scope and `REQ-NN` overlaps, simulates by default, and objectively checks that nobody left their scope. It launches no AI (`docs/PARALLEL_WORK.md`).
+- **Publishing the Release is now the last step of `/ship`** (`release-notes.py vX.Y.Z --publish`): checks that the tag's workflows succeeded and the installers are there (`--expect .msi,.dmg`), takes it out of draft, marks it *Latest* and verifies it. `/ship` is not done while the Release is a draft.
+- **Fixed step for projects derived from a starter** (`<starter_sync>` in `MASTER_PROMPT.md`, `Deriva de` in `project.config.md`): compared with the starter when starting and when shipping, in both directions. It tells you and asks; it never syncs on its own.
+- **Seven more trap evals** (eleven in total, including `rejection-memory` and two from real incidents), and `trap-evals.py run --arm v3.2.0` to compare framework versions with each other: passes, tests written, time, steps and cost, with parallel runs (`--jobs`).
+- **Measured results** (`docs/BENCHMARKS.md`, in Spanish): every test run for this version, with its limits and what it does not improve.
+- **README:** a "minimum / recommended / advanced" table, and [ECC](https://github.com/affaan-m/ECC) by Affaan Mustafa among the inspirations: the live guard, instruction auditing, independent review and the portability contract come from analysing it.
+- **Script tests** (`tests/`), also run in CI.
+
+### Changed
+- **Each project's `CHANGELOG.md` lives at the root**; the one in `dbv-specs-ops/` belongs to the framework. Existing projects move it when upgrading, after confirmation (`docs/UPGRADE_PROMPT.md`). `doc-audit.py` warns when histories or READMEs are mixed.
+- `docs/REVIEW.md` (new "Revisión independiente (opcional)" section), `docs/MASTER_PROMPT.md` (`/code-simplify` step), `project.config.md`, `evals/README.md`, `docs/README.md`, `docs/PLATFORMS.md`, `docs/templates/task.template.md`, `docs/templates/memory.template.md`, `docs/PARALLEL_WORK.md`, `README.md` and `README.en.md`, to document the above. `docs/MASTER_PROMPT.md` goes from 39.8 to about 43 KB: sections 6, 7 and 8 of `<coding_standards>` take one line each, with the detail in their own document.
+- **Stricter secrets rule:** a key pasted in the chat is never written to any file, tests and examples included; tests use a made-up value.
+- This repository's own `task.md` and `memory.md`, compacted with the index-and-detail rule (from 48 to 15 KB at session start).
+
+### Fixed
+- `release-notes.py --create` treated a Release still in draft as done and exited without an error.
+- The `release.workflow.yml` template reads the root CHANGELOG.
+- `scripts/guard.py` ignores Antigravity's `edit_file` `Target` field when removing secrets, and `docs/GUARDRAILS.md` uses a path relative to `.agents/` (`../dbv-specs-ops/scripts/guard.py`) in `.agents/hooks.json`.
+- `scripts/trap-evals.py` decodes grader output as UTF-8 on Windows and reads `response` from `agy --output-format json`.
 
 ---
 

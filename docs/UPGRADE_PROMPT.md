@@ -23,7 +23,7 @@ Estos ficheros pertenecen al proyecto del usuario. **No los toques bajo ninguna 
 | `docs/ARCHITECTURE.md` | Decisiones técnicas del proyecto |
 | `task.md` | Backlog y estado del proyecto |
 | `memory.md` | Decisiones, lecciones y contexto del proyecto |
-| `CHANGELOG.md` | Historial de versiones del proyecto |
+| `CHANGELOG.md` | Historial de versiones del proyecto (única excepción: moverlo a la raíz en la v3.3.0, con confirmación) |
 | `README.md` | Documentación del proyecto |
 | `walkthrough.md` | Historial de entregas |
 | `implementation_plan.md` | Planes técnicos en curso |
@@ -45,11 +45,11 @@ Lee el fichero `project.config.md`:
 - Si **no existe** ese campo → pregunta al usuario:
   > *"¿Qué versión de dbv-specs-ops estás usando? Puedes encontrarla buscando en tu `CHANGELOG.md` el primer commit del proyecto, o mirando qué ficheros de plataforma tienes (`.windsurfrules` fue añadido en v1.1.0, `project.config.md` en v1.2.0)."*
 
-La versión más reciente del framework es: **3.2.0**
+La versión más reciente del framework es: **3.3.0**
 
 > Esta es la **única** línea de este documento donde se escribe la versión actual. Las Fases 4 y 6 se refieren a ella como «la versión más reciente de la Fase 1» — no copies el número en otros sitios.
 
-Si el usuario ya tiene la **v3.2.0**, informa de que el proyecto está al día. No hay nada que hacer.
+Si el usuario ya tiene la **v3.3.0**, informa de que el proyecto está al día. No hay nada que hacer.
 </version_detection_phase>
 
 ---
@@ -316,6 +316,34 @@ Usa esta tabla para calcular qué hay que actualizar según la versión actual d
 | SIN CAMBIOS (protegido) | `docs/IA.md`, `docs/IA.en.md` del proyecto | **No los regeneres durante la actualización.** Si el proyecto usa la IA de `dbv-tauri-starter`, se regeneran con su `node scripts/sync-ai.mjs --apply <ruta-app>`, que conserva lo que la app tenga debajo de la marca. Díselo al usuario en el resumen. |
 | MODIFICADO | `docs/UPGRADE_PROMPT.md` | Este archivo actualizado con la versión v3.2.0. |
 | CAMPO AÑADIDO | `project.config.md` | ⚠️ No sobrescribir. Ver Fase 4: solo `Framework Version`. |
+
+### v3.3.0 (cambios desde v3.2.0)
+| Acción | Fichero | Nota |
+|---|---|---|
+| MOVER (con confirmación) | `CHANGELOG.md` | El historial del **proyecto** pasa a la **raíz**. Ver «Mover el CHANGELOG a la raíz». |
+| MODIFICADO | `scripts/release-notes.py` | `--publish`: saca un Release de borrador, comprueba el CI y los instaladores y lo deja como *Latest*. |
+| MODIFICADO | `docs/MASTER_PROMPT.md` | Vigencia, documentación y seguridad en una línea cada una, con el detalle en su documento; la regla de secretos incluye tests y ejemplos; `/ship` termina con el Release publicado; índice y detalle en `task.md` y `memory.md`. |
+| NUEVO | `docs/PLATFORMS.md`, `docs/FRESHNESS.md`, `docs/SECURITY.md`, `docs/STARTER_SYNC.md`, `docs/BENCHMARKS.md` | Documentos de detalle; la IA los abre solo cuando los necesita. |
+| NUEVO | `docs/subtasks/{planificador,revisor,verificador}.md` | Roles portables (texto). |
+| NUEVO (opcional) | `.claude/agents/dbv-*.md`, `.agents/agents/dbv-*.md` | Adaptadores de los roles para Claude Code y Antigravity. Viven en la **raíz**. Instala solo los del asistente que use el usuario. |
+| NUEVO (opcional) | `.agents/skills/dbv-{spec,plan,build,test,code-simplify,ship,maintain}/SKILL.md` | Skills por fase para Antigravity y compatibles. Viven en la **raíz**; las genera `pg-guide.py --write-skills`. |
+| NUEVO | `scripts/agent-audit.py`, `scripts/dep-audit.py`, `scripts/doc-audit.py`, `scripts/run-evals.py` | Comprobaciones sin IA y runner de evals portable (Python 3.8+, sin dependencias). |
+| NUEVO (opcional) | `scripts/guard.py`, `scripts/orchestrate.py`, `scripts/review-packet.py`, `scripts/trap-evals.py`, `evals/traps/` | **No actives nada durante la actualización**; menciónalos en el resumen final. |
+| MODIFICADO | `docs/PROCEDURAL_GRAPH.json`, `scripts/pg-guide.py`, `scripts/dbv-lint.py`, `.claude/commands/*.md` | Puertas nuevas en el grafo. Para los comandos de la raíz vale la excepción de la v3.1.0: conserva el texto del usuario. |
+| MODIFICADO | `docs/{REVIEW,GUARDRAILS,PARALLEL_WORK,NATIVE_DESKTOP_APPS,NATIVE_APPS_RELEASE_CI,MARKETPLACE_PUBLISHING,README}.md`, `docs/templates/{task.template.md,memory.template.md,release.workflow.yml}`, `evals/README.md`, `README.template.md` | Actualizados con lo anterior y con lecciones de macOS y de Microsoft Store. |
+| NO INSTALAR | `tests/`, `.github/workflows/dbv-checks.yml`, `memory.archive.md`, `tasks/` | Son del repositorio del framework. |
+| SIN CAMBIOS (protegido) | `task.md`, `memory.md` | **No los compactes durante la actualización.** Si `agent-audit.py` avisa de su tamaño, díselo al usuario en el resumen. |
+| CAMPO OPCIONAL | `project.config.md` | ⚠️ No sobrescribir. Puedes proponer «Versiones objetivo», «Seguridad» y «Revisión independiente» y, si el proyecto nació de un starter, `Deriva de` y `Última sincronización` (`<starter_sync>` de `MASTER_PROMPT.md`). Sin ellos todo funciona igual. |
+| CAMPO AÑADIDO | `project.config.md` | ⚠️ No sobrescribir. Ver Fase 4: solo `Framework Version`. |
+| MODIFICADO | `docs/UPGRADE_PROMPT.md` | Este archivo actualizado con la versión v3.3.0. |
+
+#### Mover el CHANGELOG a la raíz
+Es la única excepción a la protección de `CHANGELOG.md`. Enseña al usuario lo que vas a hacer y **espera su confirmación**; si dice que no, déjalo como está. Los cambios de contenido no hacen falta: solo se mueve.
+
+1. **`dbv-specs-ops/CHANGELOG.md` es el del proyecto y no hay otro en la raíz:** `git mv dbv-specs-ops/CHANGELOG.md CHANGELOG.md` (y lo mismo con `CHANGELOG.en.md`, si existe y es del proyecto).
+2. **Hay uno en cada sitio y el interno es el del framework:** no hagas nada.
+3. **Están mezclados** (`doc-audit.py` lo avisa): enseña qué versiones del proyecto están en el del framework, pasa a la raíz las que falten allí y quítalas del interno. No borres ninguna entrada sin enseñarla antes.
+4. Busca quién usaba la ruta antigua (`.github/workflows/`, `README.md`, scripts) y cámbiala por `CHANGELOG.md`. Un `release.yml` con `--changelog dbv-specs-ops/CHANGELOG.md` dejaría de encontrar las notas.
 </upgrade_manifest_phase>
 
 ---
@@ -382,6 +410,7 @@ Para cada fichero marcado como NUEVO o MODIFICADO, descarga el contenido desde e
 | `scripts/pg-guide.py` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/scripts/pg-guide.py` *(NUEVO v3.1.0)* |
 | `scripts/release-notes.py` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/scripts/release-notes.py` *(NUEVO v3.1.0)* |
 | `docs/templates/release.workflow.yml` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/docs/templates/release.workflow.yml` *(NUEVO v3.1.0 · plantilla, no instalar)* |
+| Los demás ficheros del manifiesto v3.3.0 | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/<ruta>` *(la misma ruta que en el manifiesto; si hay `git`, es más rápido clonar el repo en una carpeta temporal con `--depth 1` y copiar de ahí, también `evals/traps/`)* |
 | `CHANGELOG.en.md` | *(solo framework: no lo descargues en proyectos de usuario)* |
 
 > **Nota:** Si alguna descarga falla, muestra el link al usuario para que lo descargue manualmente.
@@ -496,6 +525,7 @@ Próximos pasos:
   [Si se creó scripts/dbv-lint.py] → Puedes validar tu código con `python dbv-specs-ops/scripts/dbv-lint.py --changed` (solo lo que tocas; tu código anterior no se reprocha). Desde ahora los requisitos NUEVOS de SPECIFICATIONS.md llevan un ID (`REQ-01`…) que el código y los tests citan con `@spec REQ-01`; tus requisitos actuales siguen valiendo tal cual (si quieres asignarles IDs, pídemelo).
   [Si se creó scripts/release-notes.py] → Si tu repositorio está en GitHub, la próxima vez que ejecutes `/ship` te preguntaré (una sola vez) si quieres que cada versión tenga su Release con las notas del CHANGELOG, de forma automática o manual. No he instalado ningún workflow.
   [Si se creó scripts/pg-guide.py] → Los comandos de fase llevan ahora el contexto de su fase (grafo de fases, docs/PROCEDURAL_GRAPHS.md). La IA registrará los enfoques descartados en una sección «🚫 Rejection Memory» de memory.md la primera vez que tenga algo que anotar; tu memory.md actual no se ha tocado.
+  [Si se actualizó a v3.3.0] → Sigues en el nivel **Mínimo** (las 6 fases, `task.md` y `memory.md`, sin activar nada extra por tu cuenta). Si quieres subir de nivel, dímelo ahora: **Recomendado** añade *pre-commit*/CI con `dbv-lint`, `doc-audit`, `dep-audit` y `agent-audit` (solo requiere Python 3.8+, y si no lo tienes te ayudo a instalarlo); **Avanzado** activa además `guard.py`, revisión independiente (`Revisión independiente: contexto-limpio`) o sesiones paralelas (`orchestrate.py`).
   → Continúa con tu proyecto normalmente. El framework ya está al día.
 ```
 </closing_phase>
