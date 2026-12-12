@@ -2,13 +2,19 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <!-- El tema se aplica antes de pintar: estos dos van sin `defer` y en este orden. -->
+    <script src="theme/themeConfig.js"></script>
+    <script src="theme/themes.js"></script>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="theme/theme.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>dbv-tauri-starter</title>
     <!-- Sin type="module" a propósito, y cada fichero envuelto en IIFE: ver
          dbv-specs-ops/docs/NATIVE_DESKTOP_APPS.md §3 y la Lección sobre colisión de ámbito
          global en dbv-specs-ops/memory.md -->
     <script src="i18n.js" defer></script>
+    <script src="theme/themeStrings.js" defer></script>
+    <script src="theme/themeDialog.js" defer></script>
     <script src="main.js" defer></script>
   </head>
 
@@ -16,6 +22,9 @@
     <header class="topbar">
       <h1 data-i18n="app.title">dbv-tauri-starter</h1>
       <div class="toolbar-actions">
+        <!-- Menú «Temas y colores», común a las apps DBV: lo pinta src/theme/themeDialog.js -->
+        <div id="theme-quick"></div>
+        <button id="btn-themes" class="btn-icon" data-i18n-title="toolbar.themes" title="Temas y colores">🎨</button>
         <!-- IA opcional (docs/IA.md): sin ninguna IA conectada, pulsarlo abre «Conectar una IA» y no se carga nada antes -->
         <button
           id="btn-ai"

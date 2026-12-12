@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // =============================================================================
-// dbv-tauri-starter — Sincronización del subsistema canónico de conexión a IAs
+// dbv-tauri-starter — Sincronización de lo común a las apps DBV: IA y menú de temas
 // Copyright (c) 2026 David Bueno Vallejo
 // Licensed under the MIT License. See LICENSE for details.
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
@@ -19,6 +19,9 @@
 // la misma implementación de referencia de conexión a IAs (Locales, Suscripción
 // CLI/ACP con consulta real de modelos y niveles de razonamiento, y Nube por API)
 // mantenida en `dbv-tauri-starter`, preservando la cabecera de cada repositorio.
+//
+// El menú «Temas y colores» (`src/theme/`) va con la IA, pero solo en las apps que ya lo han adoptado: las que
+// tienen su `src/theme/themeConfig.js`. Ese fichero es de la app y aquí nunca se escribe.
 //
 // Tres partes:
 //   1. Ficheros canónicos: se copian tal cual (conservando la cabecera del destino).
@@ -55,6 +58,19 @@ export const CANONICAL_AI_CONNECTION_FILES = [
   'tests/ai/acp.test.js',
   'tests/ai/guide.test.js',
 ];
+
+/** Menú «Temas y colores»: el mismo en todas las apps. */
+export const CANONICAL_THEME_FILES = [
+  'src/theme/themes.js',
+  'src/theme/themeStrings.js',
+  'src/theme/themeDialog.js',
+  'src/theme/theme.css',
+  'tests/theme/themes.test.js',
+  'tests/theme/themeDialog.test.js',
+];
+
+/** Lo propio de cada app (claves de `localStorage`, tema por defecto…). Que exista es lo que indica que adoptó el menú. */
+export const THEME_CONFIG_FILE = 'src/theme/themeConfig.js';
 
 /** Guías de usuario generadas desde la plantilla común de dbv-specs-ops. */
 export const USER_GUIDES = [
@@ -131,9 +147,9 @@ function appName(targetRoot, explicit) {
   return config?.match(/^- \*\*Name:\*\* (.+)$/m)?.[1].trim() ?? null;
 }
 
-function syncCanonicalFiles(targetRoot, mode) {
+function syncCanonicalFiles(targetRoot, mode, files) {
   let diverged = 0;
-  for (const relPath of CANONICAL_AI_CONNECTION_FILES) {
+  for (const relPath of files) {
     const srcFile = path.join(ROOT, relPath);
     const dstFile = resolveTargetFile(targetRoot, relPath);
     const srcContent = fs.readFileSync(srcFile, 'utf8');
@@ -238,6 +254,31 @@ function syncGuides(targetRoot, mode, name) {
   return diverged;
 }
 
+/** Copia o compara el menú de temas, si la app lo ha adoptado. */
+function syncTheme(targetRoot, mode) {
+  if (!fs.existsSync(path.join(targetRoot, THEME_CONFIG_FILE))) {
+    console.log(`[SIN ADOPTAR]  la app no tiene ${THEME_CONFIG_FILE}: copia el de dbv-tauri-starter, pon las claves que ya usaba y repite`);
+    return 0;
+  }
+  return syncCanonicalFiles(targetRoot, mode, CANONICAL_THEME_FILES);
+}
+
+/** Que la app cargue el menú, y su configuración antes que el catálogo. */
+function checkTheme(targetRoot) {
+  if (!fs.existsSync(path.join(targetRoot, THEME_CONFIG_FILE))) return [];
+  const loaders = ['src/index.html', 'index.html', 'src/main.js', 'src/main.ts'].map((f) => read(path.join(targetRoot, f)) ?? '');
+  const at = (file) => {
+    // Con la comilla de cierre (`src="…"`, `import '…'`): que un comentario lo nombre no es cargarlo.
+    const places = loaders.map((text) => text.search(new RegExp(`${file.replaceAll('.', '\\.')}["']`)));
+    const found = places.findIndex((place) => place >= 0);
+    return found < 0 ? null : found * 1e9 + places[found];
+  };
+  const missing = ['themeConfig.js', 'themes.js', 'themeStrings.js', 'themeDialog.js', 'theme.css'].filter((f) => at(`theme/${f}`) === null);
+  const issues = missing.length ? [`la app no carga ${missing.map((f) => `theme/${f}`).join(', ')} (mira src/index.html de dbv-tauri-starter)`] : [];
+  if (!missing.length && at('theme/themeConfig.js') > at('theme/themes.js')) issues.push('theme/themeConfig.js debe cargarse antes que theme/themes.js');
+  return issues;
+}
+
 /** Lo que cada app adapta a mano: se comprueba y se avisa, nunca se toca. */
 function checkIntegration(targetRoot) {
   const issues = [];
@@ -276,6 +317,8 @@ function checkIntegration(targetRoot) {
       if (!css.includes(snippet)) issues.push(`src/ai/ai.css no tiene los estilos «${snippet}» de ${why} (cópialos del de dbv-tauri-starter)`);
     }
   }
+
+  issues.push(...checkTheme(targetRoot));
 
   for (const issue of issues) console.log(`[REVISAR]      ${issue}`);
   if (!issues.length) console.log('[INTEGRACIÓN]  traducciones, comandos registrados, appInfo.js, puente de aiApp.js y estilos correctos');
@@ -344,21 +387,23 @@ function main() {
   }
 
   console.log('— Ficheros canónicos');
-  const diverged = syncCanonicalFiles(targetRoot, mode);
+  const diverged = syncCanonicalFiles(targetRoot, mode, CANONICAL_AI_CONNECTION_FILES);
+  console.log('— Menú «Temas y colores»');
+  const themes = syncTheme(targetRoot, mode);
   console.log(`— Guía de usuario («${name}»)`);
   const guides = syncGuides(targetRoot, mode, name);
   console.log('— Puntos de integración (a mano)');
   const issues = checkIntegration(targetRoot);
 
-  if (mode === 'check' && diverged + guides > 0) {
-    console.error(`\n❌ ${diverged + guides} fichero(s) difieren de la implementación canónica de dbv-tauri-starter.`);
+  if (mode === 'check' && diverged + themes + guides > 0) {
+    console.error(`\n❌ ${diverged + themes + guides} fichero(s) difieren de la implementación canónica de dbv-tauri-starter.`);
     process.exit(2);
   }
   if (issues > 0) {
     console.error(`\n⚠️  ${issues} punto(s) de integración por revisar a mano (ver [REVISAR]).`);
     process.exit(3);
   }
-  console.log(`\n✅ Subsistema de conexión de IA ${mode === 'apply' ? 'sincronizado' : 'verificado'} con dbv-tauri-starter.`);
+  console.log(`\n✅ IA y menú de temas: ${mode === 'apply' ? 'sincronizados' : 'verificados'} con dbv-tauri-starter.`);
 }
 
 main();

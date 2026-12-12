@@ -302,6 +302,12 @@
     connectModalEl.classList.add("hidden");
   }
 
+  // Menú «Temas y colores» (src/theme/): en tu app puedes abrirlo también desde un menú «Preferencias».
+  function setUpThemes() {
+    const themeDialog = window.DBVThemeDialog.create({ getLang: getLanguage, quickHost: document.querySelector("#theme-quick") });
+    document.querySelector("#btn-themes").addEventListener("click", themeDialog.open);
+  }
+
   function setAlwaysOnTopButtonState(active) {
     const key = active ? "toolbar.alwaysOnTopActive" : "toolbar.alwaysOnTop";
     btnAlwaysOnTop.classList.toggle("active", active);
@@ -416,6 +422,7 @@
       }
     });
 
+    setUpThemes();
     langSelectEl.value = getLanguage();
     applyTranslations();
     docEl.disabled = true;

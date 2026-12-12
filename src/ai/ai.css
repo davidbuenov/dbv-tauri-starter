@@ -5,60 +5,20 @@
    Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
    =============================================================================
    Se descarga con la IA (`entry.js`), no con el paquete inicial: sin ninguna IA conectada, este fichero
-   no se pide. Es AUTOCONTENIDO: define sus propios tokens (claro/oscuro, según `prefers-color-scheme`).
-   ADAPTAR (docs/IA.md): si tu app ya tiene tokens con estos nombres, borra el bloque `:root` de abajo y
-   deja que la IA use los tuyos. Las reglas del panel, la revisión, el asistente de conexión y la IA en
-   línea vienen de dbv-md-reader (`src/ai/ai.css`).
+   no se pide. Los colores (`--bg-*`, `--text-*`, `--accent`, `--status-*`, `--alert-*`, `--on-accent`…) los pone
+   el tema elegido (`src/theme/themes.js`), así que la IA se lee igual en todos; aquí solo se definen los que se
+   deducen de ellos. Las reglas del panel, la revisión, el asistente de conexión y la IA en línea vienen de
+   dbv-md-reader (`src/ai/ai.css`).
    ============================================================================= */
 
 :root {
-  --bg-primary: #ffffff;
-  --bg-secondary: #f6f8fa;
-  --bg-tertiary: #eaeef2;
-  --text-primary: #1f2328;
-  --text-secondary: #57606a;
-  --text-muted: #6e7781;
-  --border: #d0d7de;
-  --accent: #0969da;
-  --accent-hover: #0550ae;
   --accent-subtle: color-mix(in srgb, var(--accent) 12%, transparent);
-  --code-bg: #f6f8fa;
-  --quote-bg: #f6f8fa;
-  --shadow: rgba(0, 0, 0, 0.12);
   --radius: 8px;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
-  --status-ok: #1a7f37;
-  --status-warn: #9a6700;
-  --status-warning: #9a6700;
-  --status-error: #cf222e;
   --status-ok-bg: color-mix(in srgb, var(--status-ok) 12%, transparent);
   --status-warn-bg: color-mix(in srgb, var(--status-warn) 12%, transparent);
   --status-error-bg: color-mix(in srgb, var(--status-error) 12%, transparent);
   --status-error-border: color-mix(in srgb, var(--status-error) 45%, transparent);
-  --alert-tip: var(--status-ok);
-  --alert-warning: var(--status-warn);
-  --alert-caution: var(--status-error);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-primary: #121314;
-    --bg-secondary: #1b1d1f;
-    --bg-tertiary: #25282b;
-    --text-primary: #e6e8eb;
-    --text-secondary: #a8b0b9;
-    --text-muted: #8b949e;
-    --border: #30353a;
-    --accent: #4c9aff;
-    --accent-hover: #74b0ff;
-    --code-bg: #0e0f10;
-    --quote-bg: #1b1d1f;
-    --shadow: rgba(0, 0, 0, 0.55);
-    --status-ok: #3fb950;
-    --status-warn: #d29922;
-    --status-warning: #d29922;
-    --status-error: #f85149;
-  }
 }
 
 /* ─── Panel lateral que aloja el Asistente ─────────────────────────────────── */
@@ -124,7 +84,7 @@
 :is(.ai-panel, .ai-form, .ai-inline-bar, .ai-inline-explain, .ai-confirm-card) .button:disabled { opacity: 0.55; cursor: default; }
 :is(.ai-panel, .ai-form, .ai-inline-bar, .ai-inline-explain, .ai-confirm-card) .button--compact { padding: 2px 8px; }
 :is(.ai-panel, .ai-form, .ai-inline-bar, .ai-inline-explain, .ai-confirm-card) .button--ghost { background: transparent; }
-:is(.ai-panel, .ai-form, .ai-inline-bar, .ai-inline-explain, .ai-confirm-card) .button--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+:is(.ai-panel, .ai-form, .ai-inline-bar, .ai-inline-explain, .ai-confirm-card) .button--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 :is(.ai-panel, .ai-form, .ai-inline-bar, .ai-inline-explain, .ai-confirm-card) .button--primary:hover:not(:disabled) { background: var(--accent-hover); }
 :is(.ai-panel, .ai-form, .ai-inline-bar, .ai-inline-explain, .ai-confirm-card) .button--danger { color: var(--status-error); border-color: var(--status-error-border); }
 :is(.ai-panel, .ai-form, .ai-inline-bar, .ai-inline-explain, .ai-confirm-card) .icon-button { padding: 1px 7px; line-height: 1.4; }
@@ -342,14 +302,14 @@
   border-left: 4px solid var(--border);
   border-radius: var(--radius);
 }
-.ai-cat-card--agent { border-left-color: #a371f7; }
-.ai-cat-card--cloud { border-left-color: #d29922; }
-.ai-cat-card--local { border-left-color: #3fb950; }
+.ai-cat-card--agent { border-left-color: var(--alert-important); }
+.ai-cat-card--cloud { border-left-color: var(--alert-warning); }
+.ai-cat-card--local { border-left-color: var(--alert-tip); }
 .ai-cat-card__header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .ai-cat-card__title { margin: 0; font-size: 13px; font-weight: 600; }
-.ai-cat-card--agent .ai-cat-card__title { color: #a371f7; }
-.ai-cat-card--cloud .ai-cat-card__title { color: #d29922; }
-.ai-cat-card--local .ai-cat-card__title { color: #3fb950; }
+.ai-cat-card--agent .ai-cat-card__title { color: color-mix(in srgb, var(--alert-important) 75%, var(--text-primary)); }
+.ai-cat-card--cloud .ai-cat-card__title { color: color-mix(in srgb, var(--alert-warning) 75%, var(--text-primary)); }
+.ai-cat-card--local .ai-cat-card__title { color: color-mix(in srgb, var(--alert-tip) 75%, var(--text-primary)); }
 .ai-cat-card__hint { margin: 0; font-size: 11px; color: var(--text-muted); }
 .ai-help-link { font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: underline; background: none; border: none; padding: 0; text-align: left; }
 .ai-help-link:hover { color: var(--accent-hover); }
@@ -363,20 +323,20 @@
   padding: 1px 6px;
   border-radius: 4px;
 }
-.ai-badge--agent { background: rgba(163, 113, 247, 0.18); color: #c09aff; border: 1px solid rgba(163, 113, 247, 0.35); }
-.ai-badge--cloud { background: rgba(210, 153, 34, 0.18); color: #e3b341; border: 1px solid rgba(210, 153, 34, 0.35); }
-.ai-badge--local { background: rgba(63, 185, 80, 0.18); color: #56d364; border: 1px solid rgba(63, 185, 80, 0.35); }
+.ai-badge--agent { background: color-mix(in srgb, var(--alert-important) 15%, transparent); color: color-mix(in srgb, var(--alert-important) 60%, var(--text-primary)); border: 1px solid color-mix(in srgb, var(--alert-important) 35%, transparent); }
+.ai-badge--cloud { background: color-mix(in srgb, var(--alert-warning) 15%, transparent); color: color-mix(in srgb, var(--alert-warning) 60%, var(--text-primary)); border: 1px solid color-mix(in srgb, var(--alert-warning) 35%, transparent); }
+.ai-badge--local { background: color-mix(in srgb, var(--alert-tip) 15%, transparent); color: color-mix(in srgb, var(--alert-tip) 60%, var(--text-primary)); border: 1px solid color-mix(in srgb, var(--alert-tip) 35%, transparent); }
 .ai-badge--connected {
-  background: rgba(63, 185, 80, 0.15);
-  color: #56d364;
-  border: 1px solid rgba(63, 185, 80, 0.35);
+  background: var(--status-ok-bg);
+  color: color-mix(in srgb, var(--status-ok) 60%, var(--text-primary));
+  border: 1px solid color-mix(in srgb, var(--status-ok) 35%, transparent);
   text-transform: none;
   font-weight: 500;
   font-size: 11px;
 }
 .ai-badge--active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border: 1px solid var(--accent);
   text-transform: none;
   font-weight: 600;
@@ -451,11 +411,11 @@ h2.md-heading, h1.md-heading { font-size: 16px; }
 .code-actions { position: absolute; top: 4px; right: 4px; display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; }
 pre:hover .code-actions, pre:focus-within .code-actions { opacity: 1; }
 .code-action-btn { padding: 1px 8px; font-size: 11px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-secondary); color: var(--text-secondary); box-shadow: none; cursor: pointer; }
-.code-action-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.code-action-btn:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
 /* ─── Panel de configuración inline de agentes ─────────────────────── */
 .ai-agent-gear { padding: 2px 6px; font-size: 13px; cursor: pointer; border-radius: var(--radius); }
-.ai-agent-gear:hover { background: rgba(255, 255, 255, 0.1); }
+.ai-agent-gear:hover { background: var(--bg-tertiary); }
 .ai-agent-summary {
   display: inline-flex;
   align-items: center;
@@ -463,8 +423,8 @@ pre:hover .code-actions, pre:focus-within .code-actions { opacity: 1; }
   font-size: 11.5px;
   font-weight: 600;
   color: var(--text-primary);
-  background: rgba(99, 102, 241, 0.14);
-  border: 1px solid rgba(99, 102, 241, 0.32);
+  background: var(--accent-subtle);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -472,7 +432,7 @@ pre:hover .code-actions, pre:focus-within .code-actions { opacity: 1; }
   display: grid;
   gap: 8px;
   padding: 10px 14px;
-  background: var(--bg-tertiary, rgba(255, 255, 255, 0.03));
+  background: var(--bg-tertiary);
   border: 1px solid var(--border);
   border-radius: 4px;
   margin-top: 2px;

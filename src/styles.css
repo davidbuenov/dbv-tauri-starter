@@ -6,7 +6,8 @@
    =============================================================================
    Aspecto de escritorio, el mismo que las apps DBV (dbv-unreal-ai): fuente del sistema
    a 13 px, controles compactos sin sombras y tokens con los MISMOS nombres que
-   `src/ai/ai.css`, así la app y la IA se ven iguales. Claro u oscuro según el sistema.
+   `src/ai/ai.css`, así la app y la IA se ven iguales. Los colores los pone el tema elegido
+   (`src/theme/themes.js`); los de aquí son los del Claro, por si ese script no cargase.
    ============================================================================= */
 
 :root {
@@ -15,7 +16,7 @@
   --bg-tertiary: #eaeef2;
   --text-primary: #1f2328;
   --text-secondary: #57606a;
-  --text-muted: #6e7781;
+  --text-muted: #636c76;
   --border: #d0d7de;
   --accent: #0969da;
   --accent-hover: #0550ae;
@@ -29,25 +30,6 @@
   --status-error: #cf222e;
   --transition: 120ms ease;
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-primary: #121314;
-    --bg-secondary: #1b1d1f;
-    --bg-tertiary: #25282b;
-    --text-primary: #e6e8eb;
-    --text-secondary: #a8b0b9;
-    --text-muted: #8b949e;
-    --border: #30353a;
-    --accent: #4c9aff;
-    --accent-hover: #74b0ff;
-    --on-accent: #0b0c0d;
-    --code-bg: #0e0f10;
-    --shadow: rgba(0, 0, 0, 0.55);
-    --status-error: #f85149;
-    color-scheme: dark;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -100,7 +82,7 @@ input[type='text'], input[type='password'], input[type='number'], input[type='se
   padding: 6px 10px;
 }
 input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.danger { color: #ffffff; background: var(--status-error); border-color: var(--status-error); }
+.danger { color: var(--bg-primary); background: var(--status-error); border-color: var(--status-error); }
 .danger:hover:not(:disabled) { filter: brightness(1.1); border-color: var(--status-error); }
 
 /* ─── Barra superior ────────────────────────────────────────────────── */
@@ -201,7 +183,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
   box-shadow: 0 6px 20px var(--shadow);
   z-index: 400;
 }
-.app-toast-error { color: #ffffff; background: var(--status-error); border-color: var(--status-error); }
+.app-toast-error { color: var(--bg-primary); background: var(--status-error); border-color: var(--status-error); }
 
 /* ─── Ventanas modales ──────────────────────────────────────────────── */
 .modal-overlay {
