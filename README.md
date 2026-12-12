@@ -21,6 +21,16 @@
 
 Plantilla de proyecto: **Tauri v2 + WebView nativo del sistema (WebView2/WebKitGTK/WKWebView) + Vanilla JS**, con `dbv-specs-ops` vendorizado en `dbv-specs-ops/` vía `git subtree` y activado para Claude Code, Codex, Copilot, Gemini CLI, Antigravity y Windsurf.
 
+<p align="center"><img src="docs/assets/temas.es.webp" alt="La app de ejemplo con el asistente de IA abierto, en nueve temas de color distintos" width="820"></p>
+
+## 🎨 Temas y colores
+
+Diez temas listos, uno que pintas tú y tres botones rápidos en la cabecera. La app entera, también el panel de IA, cambia al momento y recuerda lo que elegiste. Si no eliges ninguno, sigue el claro u oscuro del sistema.
+
+<p align="center"><img src="docs/assets/menu-temas.es.webp" alt="Menú «Temas y colores»: tarjetas de los temas, botones rápidos, copiar paleta y editor de colores" width="820"></p>
+
+El editor calcula el contraste mientras eliges los colores y avisa si el texto no se va a leer bien.
+
 ## 🤖 IA integrada (opcional)
 
 La plantilla trae la **misma conexión a IAs que todas las apps DBV**: una IA local (Ollama, LM Studio o tu propio servidor), un modelo en la nube con tu clave de API (guardada en el almacén de credenciales del sistema) o **tu suscripción** a través del agente instalado (Claude Code, Codex, Gemini CLI, Google Antigravity, GitHub Copilot CLI), sin pagar tokens aparte. Sin ninguna IA conectada no se carga ni un fichero de IA.
@@ -28,6 +38,10 @@ La plantilla trae la **misma conexión a IAs que todas las apps DBV**: una IA lo
 <p align="center"><img src="docs/assets/demoseleccionIA.gif" alt="Conectar una IA: detección de lo instalado, agentes por suscripción y elección de modelo y razonamiento" width="820"></p>
 
 *Conectar una IA en una app DBV (aquí, DBV Unreal AI): detecta lo que tienes instalado, conecta el agente y eliges modelo y nivel de razonamiento con ⚙️.*
+
+<p align="center"><img src="docs/assets/ia-revision.es.webp" alt="El asistente propone dos correcciones en un documento, con los botones «Aplicar lo marcado» y «Rechazar»" width="820"></p>
+
+*La IA propone los cambios y tú decides cuáles se aplican.*
 
 Cómo conectar cada IA, paso a paso: [**docs/IA.md**](./docs/IA.md) · [English](./docs/IA.en.md). La misma guía se abre **dentro de la app**, sin conexión, desde *Conectar una IA*.
 
@@ -167,7 +181,8 @@ comando al backend Rust, y cómo se conectan (con enlaces a la documentación of
 | `dbv-specs-ops/` | Framework SDD completo, vendorizado vía `git subtree` desde [davidbuenov/dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops) |
 | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md` | Ficheros de activación por plataforma IA, ya apuntando a `dbv-specs-ops/` |
 | `src/ai/`, `src-tauri/src/ai/` | La IA opcional: conexiones, agentes por ACP, panel, revisión de cambios y la guía dentro de la app ([docs/IA.md](./docs/IA.md), sección «Para quien construye una app con esta plantilla») |
-| `scripts/sync-ai.mjs` | Mantiene igual la conexión a IAs y su guía en todas las apps DBV que la usan (`--check` / `--apply`; `--check-all <carpeta>` revisa todas las apps derivadas que haya dentro) |
+| `src/theme/` | Menú «Temas y colores»: 10 temas, uno personalizado y tres botones rápidos. Lo propio de tu app va en `themeConfig.js`; el resto es igual en todas las apps DBV |
+| `scripts/sync-ai.mjs` | Mantiene igual la conexión a IAs, su guía y el menú de temas en todas las apps DBV que la usan (`--check` / `--apply`; `--check-all <carpeta>` revisa todas las apps derivadas que haya dentro) |
 | `.github/workflows/sync-dbv-specs-ops.yml` | Action periódica que trae lo último de `dbv-specs-ops` y abre un PR si hay cambios |
 | `.githooks/pre-commit`, `.github/workflows/dbv-checks.yml` | Comprobaciones sin IA (nivel Recomendado del framework): enlaces rotos, ficheros de instrucciones, dependencias y estilo |
 | [`MIGRATION_PROMPT.md`](./MIGRATION_PROMPT.md) | Prompt ejecutable de 9 fases para que una IA añada escritorio nativo a **una app web que ya existe**, trabajando en el repo de esa app |

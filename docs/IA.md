@@ -316,7 +316,7 @@ node scripts/sync-ai.mjs --apply ../dbv-md-reader     # copia y regenera
 4. **`check.rs`**: la comprobación previa de una propuesta (aquí, de Markdown: bloque de código sin cerrar, `$$` sin pareja, enlaces rotos). Sustitúyela por la de tu formato (JSON válido, tu compilador, un linter…); si no hay nada que comprobar, devuelve una lista vacía.
 5. **Instrucciones y herramientas** (`src/ai/context.js`, `src/ai/tools.js`): hablan de «documentos»; ajusta el dominio si tu app trabaja con otra cosa.
 6. **`buildAiHost` en `main.js`** y **`demo_workspace` en `lib.rs`**: sustituye el `<textarea>` de la demo y la carpeta de ejemplo por tu documento y tu carpeta reales. La IA solo necesita una **carpeta de trabajo** (`root`) y, si lo hay, **un documento abierto** con su texto.
-7. **Estilos**: `src/ai/ai.css` trae sus propios tokens (claro/oscuro). Si tu app ya tiene tokens con esos nombres, borra el bloque `:root` y usa los tuyos.
+7. **Estilos**: `src/ai/ai.css` toma los colores del tema elegido (`src/theme/`). Si tu app no usa ese menú, define tú esas variables (`--bg-*`, `--text-*`, `--accent`, `--on-accent`, `--status-*`, `--alert-*`).
 8. **Privacidad (obligatorio antes de publicar)**: tu política de privacidad y las fichas de las tiendas deben decir que, **solo si el usuario lo activa**, el texto del documento puede enviarse al proveedor que él elija. Mira `docs/privacidad.html` de `dbv-md-reader` como ejemplo.
 9. **Móvil**: la IA es solo de escritorio (`#[cfg(desktop)]`, dependencias `keyring`/`tokio`/`walkdir` bajo `cfg(not(any(android, ios)))`).
 

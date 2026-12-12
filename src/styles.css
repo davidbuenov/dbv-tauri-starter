@@ -32,6 +32,8 @@
   color-scheme: light;
 }
 
+::placeholder { color: var(--text-muted); opacity: 1; }
+
 @media (prefers-reduced-motion: reduce) {
   :root { --transition: 0ms; }
 }

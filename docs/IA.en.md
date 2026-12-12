@@ -316,7 +316,7 @@ node scripts/sync-ai.mjs --apply ../dbv-md-reader     # copies and regenerates
 4. **`check.rs`**: the pre-check of a proposal (here, for Markdown: unclosed code block, unpaired `$$`, broken links). Replace it with your format's check (valid JSON, your compiler, a linter…); if there is nothing to check, return an empty list.
 5. **Instructions and tools** (`src/ai/context.js`, `src/ai/tools.js`): they talk about «documents»; adjust the domain if your app works with something else.
 6. **`buildAiHost` in `main.js`** and **`demo_workspace` in `lib.rs`**: replace the demo `<textarea>` and the sample folder with your real document and folder. The AI only needs a **working folder** (`root`) and, if any, **one open document** with its text.
-7. **Styles**: `src/ai/ai.css` ships its own tokens (light/dark). If your app already has tokens with those names, delete the `:root` block and use yours.
+7. **Styles**: `src/ai/ai.css` takes its colors from the chosen theme (`src/theme/`). If your app doesn't use that menu, define those variables yourself (`--bg-*`, `--text-*`, `--accent`, `--on-accent`, `--status-*`, `--alert-*`).
 8. **Privacy (mandatory before publishing)**: your privacy policy and store listings must say that, **only if the user turns it on**, the document text may be sent to the provider they choose. See `dbv-md-reader`'s `docs/privacidad.html` as an example.
 9. **Mobile**: the AI is desktop-only (`#[cfg(desktop)]`, `keyring`/`tokio`/`walkdir` under `cfg(not(any(android, ios)))`).
 

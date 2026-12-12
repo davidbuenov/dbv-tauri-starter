@@ -16,11 +16,22 @@
 [![ACP](https://img.shields.io/badge/ACP-Agent_Client_Protocol-1A1A1A?style=flat&logoColor=white)](https://agentclientprotocol.com)
 [![Vitest](https://img.shields.io/badge/Vitest-tests-6E9F18?style=flat&logo=vitest&logoColor=white)](https://vitest.dev)
 [![framework](https://img.shields.io/badge/framework-dbv--specs--ops_3.3.1-24292e?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-specs-ops)
+
 > *A starting point for turning any idea (or an existing web app) into a cross-platform native desktop application, with the [dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops) engineering framework already integrated and an optional AI ready to use.*
 
 Project template: **Tauri v2 + the system's native WebView (WebView2/WebKitGTK/WKWebView) + Vanilla JS**, with `dbv-specs-ops` vendored in `dbv-specs-ops/` through `git subtree` and enabled for Claude Code, Codex, Copilot, Gemini CLI, Antigravity and Windsurf.
 
 The framework documents and the code comments are in Spanish.
+
+<p align="center"><img src="docs/assets/temas.en.webp" alt="The sample app with the AI assistant open, in nine different color themes" width="820"></p>
+
+## 🎨 Themes and colors
+
+Ten ready-made themes, one you paint yourself and three quick buttons in the header. The whole app, AI panel included, changes instantly and remembers your choice. If you don't choose one, it follows the system's light or dark mode.
+
+<p align="center"><img src="docs/assets/menu-temas.en.webp" alt="“Themes and colors” menu: theme cards, quick buttons, copy palette and color editor" width="820"></p>
+
+The editor works out the contrast as you pick colors and warns you if the text will be hard to read.
 
 ## 🤖 Built-in AI (optional)
 
@@ -29,6 +40,10 @@ The template ships the **same AI connection as every DBV app**: a local AI (Olla
 <p align="center"><img src="docs/assets/demoseleccionIA.gif" alt="Connecting an AI: detection of what is installed, subscription agents, and model and reasoning selection" width="820"></p>
 
 *Connecting an AI in a DBV app (here, DBV Unreal AI): it detects what you have installed, connects the agent, and you choose the model and reasoning level with ⚙️.*
+
+<p align="center"><img src="docs/assets/ia-revision.en.webp" alt="The assistant proposes two corrections to a document, with buttons to apply the selected ones or reject them" width="820"></p>
+
+*The AI proposes the changes and you decide which ones are applied.*
 
 How to connect each AI, step by step: [**docs/IA.en.md**](./docs/IA.en.md) · [Español](./docs/IA.md). The same guide opens **inside the app**, offline, from *Connect an AI*.
 
@@ -159,7 +174,8 @@ Tests: `npm test` (Rust), `npm run test:ai` (Vitest + jsdom) and `npm run test:e
 | `dbv-specs-ops/` | The full SDD framework, vendored through `git subtree` from [davidbuenov/dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops) |
 | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md` | Activation files for each AI platform, already pointing to `dbv-specs-ops/` |
 | `src/ai/`, `src-tauri/src/ai/` | The optional AI: connections, ACP agents, panel, change review and the in-app guide |
-| `scripts/sync-ai.mjs` | Keeps the AI connection and its guide identical in every DBV app that uses them (`--check` / `--apply`; `--check-all <folder>` checks every derived app inside it) |
+| `src/theme/` | “Themes and colors” menu: 10 themes, a custom one and three quick buttons. Your app's own settings go in `themeConfig.js`; the rest is the same in every DBV app |
+| `scripts/sync-ai.mjs` | Keeps the AI connection, its guide and the themes menu identical in every DBV app that uses them (`--check` / `--apply`; `--check-all <folder>` checks every derived app inside it) |
 | `.githooks/pre-commit`, `.github/workflows/dbv-checks.yml` | AI-free checks (the framework's Recommended level): broken links, instruction files, dependencies and style |
 | `.github/workflows/sync-dbv-specs-ops.yml` | Scheduled Action that brings in the latest `dbv-specs-ops` and opens a PR if there are changes |
 | [`MIGRATION_PROMPT.md`](./MIGRATION_PROMPT.md) | Executable 9-phase prompt for an AI to add native desktop support to **an existing web app**, working in that app's repo |

@@ -11,6 +11,12 @@ el prefijo `template-v` en los tags de git (`template-vX.Y.Z`) — deliberadamen
 
 ## [Sin publicar] / [Unreleased]
 
+### Added — menú «Temas y colores» común (de `dbv-md-reader`, RF-49 y RF-50)
+
+- **`src/theme/`**: 10 temas curados y uno Personalizado, tres botones rápidos en la cabecera, «Copiar y activar», editor de los 18 colores y aviso de contraste WCAG. Se abre con 🎨. Sin tema guardado, sigue el claro u oscuro del sistema.
+- **Para llevarlo a otra app:** copia `src/theme/themeConfig.js`, pon las claves de `localStorage` que la app ya usara, ejecuta `sync-ai.mjs --apply` y carga los ficheros como en `src/index.html`. El script nunca toca `themeConfig.js`, y a una app que no lo tenga no le copia el menú.
+- **La IA usa los colores del tema.** `ai.css` ya no trae su propia paleta: si tu app no adopta el menú, define tú las variables que enumera `docs/IA.md`.
+
 ### Added — nivel de autonomía del agente (de `dbv-unreal-ai`, REQ-115, y `dbv-md-reader`, RF-58)
 
 - **Selector en el panel de la IA** con cinco niveles: Preguntar todo, Solo lectura, Preguntar al modificar (por defecto), Automático y Total. Menos tarjetas de permiso seguidas, sin perder el control.
@@ -24,6 +30,7 @@ el prefijo `template-v` en los tags de git (`template-vX.Y.Z`) — deliberadamen
 - Nivel **Recomendado** de `dbv-specs-ops`: `.githooks/pre-commit` (se activa con `git config core.hooksPath .githooks`) y `.github/workflows/dbv-checks.yml` ejecutan `dbv-lint`, `doc-audit`, `agent-audit` y `dep-audit`.
 - Comandos de fase de Claude Code en la raíz (`.claude/commands/`): `/spec`, `/plan`, `/build`, `/test`, `/code-simplify`, `/ship` y `/maintain`.
 - `scripts/sync-dbv-specs-ops.sh`: actualiza el framework y descarta esos ficheros; lo usa también la sincronización semanal.
+- Capturas de los temas, del menú y de la IA en los dos README.
 - `README.en.md`, la versión en inglés del README, a la que ya enlazaba `docs/IA.en.md`.
 
 ### Changed

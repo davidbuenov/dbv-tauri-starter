@@ -2,9 +2,9 @@
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: Plantilla de inicio de Tauri v2 + dbv-specs-ops con la IA opcional (local, nube con clave en el almacén del SO y agentes por suscripción vía ACP) que sirve de **implementación de referencia** para todas las apps DBV.
-* **Estado actual**: `template-v0.5.2` publicada. Framework `dbv-specs-ops` 3.3.0, nivel Recomendado, en `master` local y sin push.
+* **Estado actual**: `template-v0.5.2` publicada. Framework `dbv-specs-ops` 3.3.1, nivel Recomendado, en `master` local y sin push.
 * **Última decisión técnica**: una sola guía de IA y una sola conexión a IAs para todas las apps (ADR-036 de `memory.md`).
-* **Próximo paso**: probar el arreglo de `dbv-typst-editor` en el equipo que falla y seguir con la lista de abajo.
+* **Próximo paso**: publicar `template-v0.6.0` y llevar el menú de temas a `dbv-md-reader`.
 
 ## 🗂️ Pendiente, por orden (2026-12-12)
 
@@ -13,10 +13,9 @@
 - [x] **Framework 3.3.1**, nivel **Recomendado**, con los comandos de fase en la raíz y sin los ficheros propios del repositorio del framework: pre-commit (`.githooks/`) y CI (`dbv-checks.yml`).
 - [x] **Nivel de autonomía del agente** (de `dbv-unreal-ai` y `dbv-md-reader`): probado el 2026-12-12 en la app real con Claude Code, los cinco niveles y una escritura fuera del proyecto, y fusionado en `master` local. «Solo lectura» no edita, «Automático» pregunta antes de ejecutar y «Total» tampoco escribe fuera. Con los demás agentes no se ha probado.
 - [ ] **Menús nativos en macOS** (de `dbv-md-reader` RF-65, `dbv-typst-editor` RF-125 y `dbv-combinar-correspondencia` REQ-13): `native_menu.rs`, `macos_menu.rs`, `nativeMenu.js` y `xattr -cr` en el README. Norma: `docs/NATIVE_DESKTOP_APPS.md` §6, puntos 10 y 10bis.
-- [ ] **Menú «Temas y colores» común** (referencia: `dbv-md-reader` 0.20, RF-49 y RF-50): 10 temas curados y Personalizado, tres botones rápidos en la cabecera, copiar paleta, editor de los 18 colores y aviso de contraste WCAG.
-  - Hoy hay tres copias por separado: `dbv-md-reader/src/themes.js`, `dbv-typst-editor/src/themes/theme.js` y `dbv-combinar-correspondencia/src/theme.js`. El starter y `dbv-unreal-ai` no lo tienen.
-  - Las paletas ya coinciden en las tres (comparadas el 2026-12-12); a `dbv-combinar-correspondencia` le faltan 6 de los 18 colores.
-  - Especificado en `SPECIFICATIONS.md` §3.3 (RF-10 a RF-12). Plan en `implementation_plan.md`, **aprobado el 2026-12-12**.
+- [x] **Menú «Temas y colores» común** en el starter (RF-10 a RF-12, pasos 1 a 4 de `implementation_plan.md`), con tests y banco e2e.
+- [ ] **Publicar `template-v0.6.0`** cuando David revise los temas y dé permiso para subirla.
+- [ ] **Adoptar el menú, una app por ciclo:** `dbv-md-reader`, `dbv-combinar-correspondencia` (le faltan 6 de los 18 colores y usa `data-theme` como claro/oscuro), `dbv-typst-editor` y `dbv-unreal-ai`. Cada una con su migración, sus tests y su versión.
 - [ ] **`os error 17` al conectar una IA en `dbv-typst-editor`: arreglado, falta probarlo en el equipo que falla** (visto por David en otro PC con Antigravity y Claude Code; en el mismo equipo `dbv-md-reader` funciona).
   - Causa probable, por lectura del código y sin reproducir: la 0.15.1 guarda con `std::fs::rename` a secas (`src-tauri/src/ai/connections.rs:197` y `ai/store.rs:49`), que falla con `%APPDATA%` virtualizado en MSIX. El starter usa `replace_file` desde la `template-v0.5.0`.
   - Confirmado por David: está instalada desde la Store y antes lo estuvo con el instalador directo, así que conviven la carpeta real y la redirigida.

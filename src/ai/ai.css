@@ -21,6 +21,9 @@
   --status-error-border: color-mix(in srgb, var(--status-error) 45%, transparent);
 }
 
+/* El gris por defecto del navegador no se lee en los temas oscuros. */
+:is(.ai-panel, .ai-form, .ai-inline-bar) ::placeholder { color: var(--text-muted); opacity: 1; }
+
 /* ─── Panel lateral que aloja el Asistente ─────────────────────────────────── */
 .ai-sidebar {
   position: fixed;
