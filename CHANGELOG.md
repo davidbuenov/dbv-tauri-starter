@@ -11,6 +11,10 @@ el prefijo `template-v` en los tags de git (`template-vX.Y.Z`) — deliberadamen
 
 ## [Sin publicar] / [Unreleased]
 
+---
+
+## [template-v0.6.0] — 2026-12-12
+
 ### Added — menú «Temas y colores» común (de `dbv-md-reader`, RF-49 y RF-50)
 
 - **`src/theme/`**: 10 temas curados y uno Personalizado, tres botones rápidos en la cabecera, «Copiar y activar», editor de los 18 colores y aviso de contraste WCAG. Se abre con 🎨. Sin tema guardado, sigue el claro u oscuro del sistema.
