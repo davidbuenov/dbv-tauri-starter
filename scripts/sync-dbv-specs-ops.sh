@@ -24,8 +24,13 @@ if [ "$status" -ne 0 ] && [ -z "$MERGING" ]; then
 fi
 # Sin cambios en el framework no se toca nada. Si los hay, git recrea estas rutas o choca al haberlas borrado.
 if [ -n "$MERGING" ] || [ "$(git rev-parse HEAD)" != "$BEFORE" ]; then
-  # shellcheck disable=SC2086
-  git rm -rqf --ignore-unmatch $OWN
+  for path in $OWN; do
+    git rm -rqf --ignore-unmatch "$path"
+    # Si el starter ya tenía su propio fichero con ese nombre, vuelve tal como estaba.
+    if git cat-file -e "$BEFORE:$path" 2>/dev/null; then
+      git checkout -q "$BEFORE" -- "$path"
+    fi
+  done
 fi
 if [ -n "$(git ls-files --unmerged)" ]; then
   echo "Quedan conflictos por resolver a mano:" >&2
