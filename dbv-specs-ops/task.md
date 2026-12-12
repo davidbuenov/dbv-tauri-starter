@@ -1,10 +1,23 @@
-# Backlog - dbv-tauri-starter template-v0.4.0 (Implementación de referencia de la conexión a IAs)
+# Backlog - dbv-tauri-starter (referencia común de las apps de escritorio DBV)
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: Plantilla de inicio de Tauri v2 + dbv-specs-ops con la IA opcional (local, nube con clave en el almacén del SO y agentes por suscripción vía ACP) que sirve de **implementación de referencia** para todas las apps DBV.
-* **Estado actual**: `template-v0.4.0` (2026-10-29). Agentes ACP probados de punta a punta en la app real (Claude Code, Codex, Google Antigravity, GitHub Copilot CLI) y Ollama. 176 tests de Vitest, 78 de Rust y el banco e2e en verde. Framework `dbv-specs-ops` 3.2.0.
-* **Última decisión técnica**: Una sola guía de IA para todas las apps (plantilla de `dbv-specs-ops`, generada en cada app por `scripts/sync-ai.mjs` y mostrada dentro de la app con `guide.js`); nunca se pasa a un agente un flag no documentado (ADR-036 de `memory.md`).
-* **Próximo paso**: Propagar a `dbv-unreal-ai` (v0.2.3) con `node scripts/sync-ai.mjs --apply ../dbv-unreal-ai`; después, `dbv-md-reader` y `dbv-typst-editor`.
+* **Estado actual**: `template-v0.5.2` publicada. Framework `dbv-specs-ops` 3.3.0 en rama local, sin push.
+* **Última decisión técnica**: una sola guía de IA y una sola conexión a IAs para todas las apps (ADR-036 de `memory.md`).
+* **Próximo paso**: fusionar `chore/framework-3.3.0` y seguir con la lista de abajo.
+
+## 🗂️ Pendiente, por orden (2026-12-12)
+
+> **Objetivo:** este starter es la referencia de todas las apps de escritorio DBV. Los colores y la IA son comunes y ajenos a cada proyecto: deben ser **exactamente iguales** en todas.
+
+- [x] **Framework 3.3.0**: `git subtree pull` en la rama local `chore/framework-3.3.0`.
+- [ ] **Nivel de autonomía del agente** (de `dbv-unreal-ai` y `dbv-md-reader`): probar con un agente real y fusionar la rama local `nivel-autonomia-y-familia` (`f2c9f50`).
+- [ ] **Menús nativos en macOS** (de `dbv-md-reader` RF-65, `dbv-typst-editor` RF-125 y `dbv-combinar-correspondencia` REQ-13): `native_menu.rs`, `macos_menu.rs`, `nativeMenu.js` y `xattr -cr` en el README. Norma: `docs/NATIVE_DESKTOP_APPS.md` §6, puntos 10 y 10bis.
+- [ ] **Colores comunes**: `sync-ai.mjs` no copia `ai.css` ni los tokens de `styles.css`, solo avisa. Comparar los temas de las apps, fijar aquí los canónicos y propagarlos con el script.
+- [ ] **Error a revisar · `os error 17` al conectar una IA en `dbv-typst-editor`** (visto por David en otro PC con Antigravity y Claude Code; en el mismo equipo `dbv-md-reader` funciona).
+  - Causa probable, por lectura del código y sin reproducir: la 0.15.1 guarda con `std::fs::rename` a secas (`src-tauri/src/ai/connections.rs:197` y `ai/store.rs:49`), que falla con `%APPDATA%` virtualizado en MSIX. El starter usa `replace_file` desde la `template-v0.5.0`.
+  - Arreglo: `sync-ai.mjs --apply ../dbv-typst-editor` trae `connections.rs`; `store.rs` no es canónico y se corrige a mano. Revisar también los `rename` de `ai/fonts.rs:262` y `commands/universe_index.rs:225`. Comprobarlo con el MSIX en el equipo que falla.
+- [ ] **Propagar la IA** (`sync-ai.mjs --check` del 2026-12-12, contra la 0.5.2): `dbv-typst-editor` con 9 ficheros distintos y sin las traducciones de Cursor y OpenCode; `dbv-unreal-ai` con 3 (`acpSession.js` y dos tests; mirar si son mejoras que deben subir aquí antes de pisarlas); `dbv-md-reader` y `dbv-combinar-correspondencia`, al día.
 
 ## Histórico
 * **template-v0.2.0 (2026-10-03)**: subsistema de IA de tres niveles (resultó ser un esqueleto: ver ADR-035).
@@ -38,7 +51,7 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
-> **Last update / Última actualización:** 2026-10-29
-> **Exact point / Punto exacto:** `template-v0.4.0` cerrada (código, guía, framework 3.2.0, versión y CHANGELOG).
-> **Pending / Pendiente:** ver «Deuda / Pendiente».
-> **Next step / Próximo paso:** `node scripts/sync-ai.mjs --apply ../dbv-unreal-ai` y ciclo completo de `dbv-unreal-ai` v0.2.3.
+> **Last update / Última actualización:** 2026-12-12
+> **Exact point / Punto exacto:** framework 3.3.0 integrado en la rama local `chore/framework-3.3.0`.
+> **Pending / Pendiente:** ver «Pendiente, por orden» y «Deuda / Pendiente».
+> **Next step / Próximo paso:** fusionar la rama y probar `nivel-autonomia-y-familia` con un agente real.

@@ -13,7 +13,7 @@
 [![IA](https://img.shields.io/badge/IA-Local_%7C_API_%7C_Suscripción-8250df?style=flat&logo=openai&logoColor=white)](./docs/IA.md)
 [![ACP](https://img.shields.io/badge/ACP-Agent_Client_Protocol-1A1A1A?style=flat&logoColor=white)](https://agentclientprotocol.com)
 [![Vitest](https://img.shields.io/badge/Vitest-tests-6E9F18?style=flat&logo=vitest&logoColor=white)](https://vitest.dev)
-[![framework](https://img.shields.io/badge/framework-dbv--specs--ops_3.2.0-24292e?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-specs-ops)
+[![framework](https://img.shields.io/badge/framework-dbv--specs--ops_3.3.0-24292e?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-specs-ops)
 
 > *Punto de partida para convertir cualquier idea (o app web existente) en una aplicación de escritorio nativa multiplataforma — con el framework de ingeniería [dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops) ya integrado y una IA opcional lista para usar.*
 
