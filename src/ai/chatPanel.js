@@ -30,7 +30,10 @@ function el(tag, className, text) {
 function button(label, onClick, className = 'icon-button icon-button--small', title = '') {
   const node = el('button', className, label);
   node.type = 'button';
-  if (title) node.title = title;
+  if (title) {
+    node.title = title;
+    node.setAttribute('aria-label', title); // el texto es un icono: no dice nada en un lector de pantalla
+  }
   node.addEventListener('click', onClick);
   return node;
 }
@@ -85,6 +88,9 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
   const messages = el('div', 'ai-panel__messages');
   messages.setAttribute('aria-live', 'polite');
   messages.setAttribute('role', 'log');
+  messages.setAttribute('aria-label', t('ai.panelTitle'));
+  // Se desplaza: sin esto, quien usa solo el teclado no puede releer la conversación.
+  messages.tabIndex = 0;
 
   const composer = el('div', 'ai-panel__composer');
   const input = el('textarea', 'ai-panel__input');

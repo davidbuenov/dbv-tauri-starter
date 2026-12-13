@@ -23,6 +23,8 @@
 // El menú «Temas y colores» (`src/theme/`) va con la IA, pero solo en las apps que ya lo han adoptado: las que
 // tienen su `src/theme/themeConfig.js`. Ese fichero es de la app y aquí nunca se escribe.
 //
+// El foco de los diálogos (`src/a11y/dialogFocus.js`) va igual: solo en las apps que ya tienen ese fichero.
+//
 // Tres partes:
 //   1. Ficheros canónicos: se copian tal cual (conservando la cabecera del destino).
 //   2. Guía de usuario (`docs/IA.md`, `docs/IA.en.md` y `src/ai/guideContent.js`, el texto que
@@ -68,6 +70,9 @@ export const CANONICAL_THEME_FILES = [
   'tests/theme/themes.test.js',
   'tests/theme/themeDialog.test.js',
 ];
+
+/** Accesibilidad común: el foco de los diálogos. */
+export const CANONICAL_A11Y_FILES = ['src/a11y/dialogFocus.js', 'tests/a11y/dialogFocus.test.js'];
 
 /** Lo propio de cada app (claves de `localStorage`, tema por defecto…). Que exista es lo que indica que adoptó el menú. */
 export const THEME_CONFIG_FILE = 'src/theme/themeConfig.js';
@@ -263,6 +268,16 @@ function syncTheme(targetRoot, mode) {
   return syncCanonicalFiles(targetRoot, mode, CANONICAL_THEME_FILES);
 }
 
+/** Copia o compara la gestión del foco, si la app la ha adoptado. */
+function syncA11y(targetRoot, mode) {
+  const [script] = CANONICAL_A11Y_FILES;
+  if (!fs.existsSync(path.join(targetRoot, script))) {
+    console.log(`[SIN ADOPTAR]  la app no tiene ${script}: cópialo, cárgalo y llama a DBVDialogFocus.manage() con cada diálogo (mira src/main.js de dbv-tauri-starter)`);
+    return 0;
+  }
+  return syncCanonicalFiles(targetRoot, mode, CANONICAL_A11Y_FILES);
+}
+
 /** Que la app cargue el menú, y su configuración antes que el catálogo. */
 function checkTheme(targetRoot) {
   if (!fs.existsSync(path.join(targetRoot, THEME_CONFIG_FILE))) return [];
@@ -390,20 +405,23 @@ function main() {
   const diverged = syncCanonicalFiles(targetRoot, mode, CANONICAL_AI_CONNECTION_FILES);
   console.log('— Menú «Temas y colores»');
   const themes = syncTheme(targetRoot, mode);
+  console.log('— Accesibilidad');
+  const a11y = syncA11y(targetRoot, mode);
   console.log(`— Guía de usuario («${name}»)`);
   const guides = syncGuides(targetRoot, mode, name);
   console.log('— Puntos de integración (a mano)');
   const issues = checkIntegration(targetRoot);
 
-  if (mode === 'check' && diverged + themes + guides > 0) {
-    console.error(`\n❌ ${diverged + themes + guides} fichero(s) difieren de la implementación canónica de dbv-tauri-starter.`);
+  const different = diverged + themes + a11y + guides;
+  if (mode === 'check' && different > 0) {
+    console.error(`\n❌ ${different} fichero(s) difieren de la implementación canónica de dbv-tauri-starter.`);
     process.exit(2);
   }
   if (issues > 0) {
     console.error(`\n⚠️  ${issues} punto(s) de integración por revisar a mano (ver [REVISAR]).`);
     process.exit(3);
   }
-  console.log(`\n✅ IA y menú de temas: ${mode === 'apply' ? 'sincronizados' : 'verificados'} con dbv-tauri-starter.`);
+  console.log(`\n✅ IA, menú de temas y foco: ${mode === 'apply' ? 'sincronizados' : 'verificados'} con dbv-tauri-starter.`);
 }
 
 main();

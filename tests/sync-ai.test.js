@@ -59,6 +59,18 @@ it('a una app que no lo ha adoptado no se le copia', () => {
   expect(existsSync(file('themes.js'))).toBe(false);
 });
 
+it('el foco de los diálogos se repara en la app que lo tiene y no se impone a la que no', () => {
+  const script = join(app, 'src/a11y/dialogFocus.js');
+  const good = readFileSync(script, 'utf8');
+  writeFileSync(script, `${good}// cambiado\n`);
+  expect(sync('--check').out).toMatch(/DIVERGENTE\]\s+src\/a11y\/dialogFocus\.js/);
+  sync('--apply');
+  expect(readFileSync(script, 'utf8')).toBe(good.replace(/\r\n/g, '\n'));
+  rmSync(script);
+  sync('--apply');
+  expect(existsSync(script)).toBe(false);
+});
+
 it('avisa si la app no carga el menú, o lo carga antes que su configuración', () => {
   const html = join(app, 'src/index.html');
   const good = readFileSync(html, 'utf8');

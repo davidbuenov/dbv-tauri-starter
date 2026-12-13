@@ -35,6 +35,7 @@ export function permissionDiffs(params) {
 
 function diffBlock(before, after) {
   const pre = el('pre', 'ai-hunk__diff');
+  pre.tabIndex = 0;
   for (const region of diffRegions(before ?? '', after ?? '')) {
     if (region.type === 'equal') continue;
     for (const line of region.removed) pre.append(el('span', 'ai-hunk__del', `- ${line}\n`));
@@ -53,7 +54,11 @@ export function createPermissionCard(params, { toRelative, check, isDirty }) {
   const call = params?.toolCall ?? {};
   card.append(el('strong', '', t('ai.permTitle')), el('p', 'ai-permission__title', call.title ?? call.kind ?? ''));
   const command = call.rawInput?.command ?? call.rawInput?.cmd;
-  if (command) card.append(el('pre', 'ai-hunk__diff', String(command)));
+  if (command) {
+    const pre = el('pre', 'ai-hunk__diff', String(command));
+    pre.tabIndex = 0;
+    card.append(pre);
+  }
   const diffs = permissionDiffs(params);
   const outside = diffs.filter((diff) => toRelative(diff.path) === null);
   for (const diff of diffs) {

@@ -14,6 +14,7 @@
       "app.title": "dbv-tauri-starter",
       "demo.banner": "Esto es una demo de dbv-tauri-starter — ver README.md para los próximos pasos.",
       "demo.heading": "Prueba el comando Rust",
+      "demo.inputLabel": "Nombre",
       "demo.inputPlaceholder": "Escribe tu nombre...",
       "demo.greetingEmpty": "Escribe tu nombre para ver un saludo generado desde Rust.",
       "demo.greetingHello": "¡Hola, {name}! Este saludo viene de un comando #[tauri::command].",
@@ -50,6 +51,7 @@
       "app.title": "dbv-tauri-starter",
       "demo.banner": "This is a dbv-tauri-starter demo — see README.md for the next steps.",
       "demo.heading": "Try the Rust command",
+      "demo.inputLabel": "Name",
       "demo.inputPlaceholder": "Type your name...",
       "demo.greetingEmpty": "Type your name to see a greeting generated from Rust.",
       "demo.greetingHello": "Hello, {name}! This greeting comes from a #[tauri::command].",
@@ -113,6 +115,11 @@
     });
     document.querySelectorAll("[data-i18n-title]").forEach((el) => {
       el.title = t(el.getAttribute("data-i18n-title"));
+      // Los botones de icono no tienen más texto que un símbolo: su nombre para un lector de pantalla es este.
+      if (el.classList.contains("btn-icon")) el.setAttribute("aria-label", el.title);
+    });
+    document.querySelectorAll("[data-i18n-label]").forEach((el) => {
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-label")));
     });
     document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
       el.placeholder = t(el.getAttribute("data-i18n-placeholder"));

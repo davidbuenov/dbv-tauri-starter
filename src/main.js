@@ -236,7 +236,8 @@
         return document.execCommand("insertText", false, text);
       },
       showPanel(open) {
-        aiPanelEl.classList.toggle("hidden", !open);
+        if (open) aiPanelEl.classList.remove("hidden");
+        else hidePanel();
       },
       openConnect() {
         connectModalEl.classList.remove("hidden");
@@ -283,8 +284,15 @@
       .catch(() => {});
   }
 
+  /** Oculta el panel; si el foco estaba dentro, vuelve a ✨ en lugar de perderse. */
+  function hidePanel() {
+    const hadFocus = aiPanelEl.contains(document.activeElement);
+    aiPanelEl.classList.add("hidden");
+    if (hadFocus) btnAi.focus();
+  }
+
   function toggleAssistant() {
-    if (!aiPanelEl.classList.contains("hidden")) aiPanelEl.classList.add("hidden");
+    if (!aiPanelEl.classList.contains("hidden")) hidePanel();
     else openAssistant();
   }
 
@@ -313,6 +321,8 @@
     btnAlwaysOnTop.classList.toggle("active", active);
     btnAlwaysOnTop.setAttribute("data-i18n-title", key);
     btnAlwaysOnTop.title = t(key);
+    btnAlwaysOnTop.setAttribute("aria-label", t(key));
+    btnAlwaysOnTop.setAttribute("aria-pressed", String(Boolean(active)));
   }
 
   async function toggleAlwaysOnTop() {
@@ -404,6 +414,14 @@
     document.querySelector("#about-close").addEventListener("click", closeAboutModal);
     document.querySelector("#ai-connect-close").addEventListener("click", closeConnectModal);
     document.querySelector("#ai-connect-backdrop").addEventListener("click", closeConnectModal);
+
+    const closeWithEscape = {
+      "about-modal": closeAboutModal,
+      "discard-modal": () => document.querySelector("#discard-cancel").click(),
+    };
+    document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+      window.DBVDialogFocus.manage(overlay, { onEscape: closeWithEscape[overlay.id] });
+    });
 
     document.addEventListener("keydown", (event) => {
       const mod = event.ctrlKey || event.metaKey;
