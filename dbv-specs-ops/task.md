@@ -2,7 +2,7 @@
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: Plantilla de inicio de Tauri v2 + dbv-specs-ops con la IA opcional (local, nube con clave en el almacén del SO y agentes por suscripción vía ACP) que sirve de **implementación de referencia** para todas las apps DBV.
-* **Estado actual**: `template-v0.6.0` publicada, con el framework `dbv-specs-ops` 3.3.1 en nivel Recomendado.
+* **Estado actual**: `template-v0.7.0` (accesibilidad) preparada en local; la última publicada es la `template-v0.6.0`. Framework `dbv-specs-ops` 3.4.0 en nivel Recomendado.
 * **Última decisión técnica**: una sola guía de IA y una sola conexión a IAs para todas las apps (ADR-036 de `memory.md`).
 * **Próximo paso**: llevar el menú de temas a `dbv-md-reader`.
 
@@ -15,6 +15,9 @@
 - [ ] **Menús nativos en macOS** (de `dbv-md-reader` RF-65, `dbv-typst-editor` RF-125 y `dbv-combinar-correspondencia` REQ-13): `native_menu.rs`, `macos_menu.rs`, `nativeMenu.js` y `xattr -cr` en el README. Norma: `docs/NATIVE_DESKTOP_APPS.md` §6, puntos 10 y 10bis.
 - [x] **Menú «Temas y colores» común** en el starter (RF-10 a RF-12, pasos 1 a 4 de `implementation_plan.md`), con tests y banco e2e.
 - [x] **Publicar `template-v0.6.0`** (2026-12-12).
+- [ ] **Publicar `template-v0.7.0`** (RF-13 y RF-14), después de `dbv-specs-ops` 3.4.0.
+- [ ] **Probar con un lector de pantalla** (NVDA o Narrador): es lo que falta para poder decir «cumple» y no «revisada».
+- [ ] **Accesibilidad, app por app:** propagar, adaptar `a11y.e2e.mjs` y arreglar lo que salga. `dbv-unreal-ai` ya está revisada, pero conserva la casilla dentro del desplegable en `src/ai/reviewView.js` y no activa `zoomHotkeysEnabled`.
 - [ ] **Adoptar el menú, una app por ciclo:** `dbv-md-reader`, `dbv-combinar-correspondencia` (le faltan 6 de los 18 colores y usa `data-theme` como claro/oscuro), `dbv-typst-editor` y `dbv-unreal-ai`. Cada una con su migración, sus tests y su versión.
 - [ ] **`os error 17` al conectar una IA en `dbv-typst-editor`: arreglado, falta probarlo en el equipo que falla** (visto por David en otro PC con Antigravity y Claude Code; en el mismo equipo `dbv-md-reader` funciona).
   - Causa probable, por lectura del código y sin reproducir: la 0.15.1 guarda con `std::fs::rename` a secas (`src-tauri/src/ai/connections.rs:197` y `ai/store.rs:49`), que falla con `%APPDATA%` virtualizado en MSIX. El starter usa `replace_file` desde la `template-v0.5.0`.
@@ -53,7 +56,7 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
-> **Last update / Última actualización:** 2026-12-12
-> **Exact point / Punto exacto:** framework 3.3.0 con el nivel Recomendado, en `master` local y sin push.
+> **Last update / Última actualización:** 2026-12-13
+> **Exact point / Punto exacto:** `template-v0.7.0` en la rama local `feat/accesibilidad-wcag`, sin push.
 > **Pending / Pendiente:** ver «Pendiente, por orden» y «Deuda / Pendiente».
-> **Next step / Próximo paso:** paso 2 de `implementation_plan.md` (catálogo de temas, RF-10).
+> **Next step / Próximo paso:** publicar la `template-v0.7.0`.

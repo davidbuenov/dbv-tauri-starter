@@ -291,7 +291,7 @@ Todo lo de arriba funciona **de fábrica** en la demo: pulsa ✨ (`Ctrl/Cmd+May�
 | Rust | `src-tauri/src/lib.rs` | Registra los comandos (`#[cfg(desktop)]`) y el comando de la demo `demo_workspace` |
 | Frontend | `src/ai/` | Módulos **ES** cargados bajo demanda (`entry.js` → `aiApp.js`): panel, revisión por trozos, IA en línea, asistente de conexión |
 | Frontend | `src/main.js` (`buildAiHost`) | **El único puente con tu app**: le dice a la IA cuál es el documento abierto, cómo cambiarlo y cómo pintar Markdown |
-| Tests | `tests/ai/`, `scripts/e2e/` | 165 tests de Vitest/jsdom y un banco de interfaz en Edge/Chromium con el backend simulado |
+| Tests | `tests/ai/`, `scripts/e2e/` | 238 tests de Vitest/jsdom y un banco de interfaz en Edge/Chromium con el backend simulado |
 | Guía de usuario | `docs/IA.md`, `docs/IA.en.md` | Hasta la marca `dbv-ia:fin-guia-comun`, generada desde la plantilla común de `dbv-specs-ops`; debajo, lo propio de cada app |
 | Guía dentro de la app | `src/ai/guide.js`, `src/ai/guideContent.js` | La misma guía en una ventana, sin conexión: la abre «¿Dudas…? Abre la guía» en **Conectar una IA**, y «Cómo instalarlo» de Antigravity y Copilot salta a su sección. `guideContent.js` lo genera `sync-ai.mjs`; una app con su propia ventana de ayuda puede pintarla con `renderGuide(contenedor)` |
 
@@ -316,7 +316,7 @@ node scripts/sync-ai.mjs --apply ../dbv-md-reader     # copia y regenera
 4. **`check.rs`**: la comprobación previa de una propuesta (aquí, de Markdown: bloque de código sin cerrar, `$$` sin pareja, enlaces rotos). Sustitúyela por la de tu formato (JSON válido, tu compilador, un linter…); si no hay nada que comprobar, devuelve una lista vacía.
 5. **Instrucciones y herramientas** (`src/ai/context.js`, `src/ai/tools.js`): hablan de «documentos»; ajusta el dominio si tu app trabaja con otra cosa.
 6. **`buildAiHost` en `main.js`** y **`demo_workspace` en `lib.rs`**: sustituye el `<textarea>` de la demo y la carpeta de ejemplo por tu documento y tu carpeta reales. La IA solo necesita una **carpeta de trabajo** (`root`) y, si lo hay, **un documento abierto** con su texto.
-7. **Estilos**: `src/ai/ai.css` toma los colores del tema elegido (`src/theme/`). Si tu app no usa ese menú, define tú esas variables (`--bg-*`, `--text-*`, `--accent`, `--on-accent`, `--status-*`, `--alert-*`).
+7. **Estilos**: `src/ai/ai.css` toma los colores del tema elegido (`src/theme/`). Si tu app no usa ese menú, define tú esas variables (`--bg-*`, `--text-*`, `--accent`, `--on-accent`, `--status-*`, `--alert-*`; opcionales, `--accent-text` y `--control-border`).
 8. **Privacidad (obligatorio antes de publicar)**: tu política de privacidad y las fichas de las tiendas deben decir que, **solo si el usuario lo activa**, el texto del documento puede enviarse al proveedor que él elija. Mira `docs/privacidad.html` de `dbv-md-reader` como ejemplo.
 9. **Móvil**: la IA es solo de escritorio (`#[cfg(desktop)]`, dependencias `keyring`/`tokio`/`walkdir` bajo `cfg(not(any(android, ios)))`).
 

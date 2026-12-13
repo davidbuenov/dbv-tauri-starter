@@ -14,7 +14,7 @@
 - **Languages:** Rust, JavaScript, HTML, CSS
 - **Technologies / Stack:** Tauri v2 (WebView nativo del SO), Vanilla JS/HTML/CSS sin bundler
 - **Agent Readiness (Web):** Not Applicable
-- **Framework Version:** 3.3.1
+- **Framework Version:** 3.4.0
 - **Desktop AI Assistant (Local/Cloud/ACP):** Yes
 - **Nivel de comprobaciones:** Recomendado
 

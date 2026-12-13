@@ -4,7 +4,7 @@
 
 **Español** · [English](./README.en.md)
 
-[![Release template-v0.6.0](https://img.shields.io/badge/Release-template--v0.6.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-tauri-starter/releases)
+[![Release template-v0.7.0](https://img.shields.io/badge/Release-template--v0.7.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-tauri-starter/releases)
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat)](./LICENSE)
 [![Windows](https://img.shields.io/badge/Windows-10_%2F_11_(WebView2)-0078D7?style=flat&logo=windows&logoColor=white)](./dbv-specs-ops/docs/NATIVE_APPS_RELEASE_CI.md)
 [![macOS](https://img.shields.io/badge/macOS-Universal_(.dmg)-000000?style=flat&logo=apple&logoColor=white)](./dbv-specs-ops/docs/NATIVE_APPS_RELEASE_CI.md)
@@ -12,10 +12,11 @@
 [![Rust](https://img.shields.io/badge/Rust-1.80+-b7410e?style=flat&logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-FFC131?style=flat&logo=tauri&logoColor=black)](https://v2.tauri.app)
 [![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla_(sin_bundler)-F7DF1E?style=flat&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![WCAG](https://img.shields.io/badge/WCAG_2.2_AA-revisada-0b6e4f?style=flat)](#-accesibilidad)
 [![IA](https://img.shields.io/badge/IA-Local_%7C_API_%7C_Suscripción-8250df?style=flat&logo=openai&logoColor=white)](./docs/IA.md)
 [![ACP](https://img.shields.io/badge/ACP-Agent_Client_Protocol-1A1A1A?style=flat&logoColor=white)](https://agentclientprotocol.com)
 [![Vitest](https://img.shields.io/badge/Vitest-tests-6E9F18?style=flat&logo=vitest&logoColor=white)](https://vitest.dev)
-[![framework](https://img.shields.io/badge/framework-dbv--specs--ops_3.3.1-24292e?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-specs-ops)
+[![framework](https://img.shields.io/badge/framework-dbv--specs--ops_3.4.0-24292e?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-specs-ops)
 
 > *Punto de partida para convertir cualquier idea (o app web existente) en una aplicación de escritorio nativa multiplataforma — con el framework de ingeniería [dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops) ya integrado y una IA opcional lista para usar.*
 
@@ -30,6 +31,17 @@ Diez temas listos, uno que pintas tú y tres botones rápidos en la cabecera. La
 <p align="center"><img src="docs/assets/menu-temas.es.webp" alt="Menú «Temas y colores»: tarjetas de los temas, botones rápidos, copiar paleta y editor de colores" width="820"></p>
 
 El editor calcula el contraste mientras eliges los colores y avisa si el texto no se va a leer bien.
+
+## ♿ Accesibilidad
+
+La plantilla se revisa con las pautas **WCAG 2.2, nivel AA**:
+
+- **Contraste:** todo el texto llega a 4,5:1 en los 10 temas, y los bordes de los campos a 3:1.
+- **Teclado:** todo se alcanza sin ratón, los diálogos gestionan el foco y Escape los cierra.
+- **Ampliación:** Ctrl y + o − amplían la ventana, y nada se corta a 320 px de ancho.
+- **Prueba automática:** `npm run test:e2e` pasa [axe-core](https://github.com/dequelabs/axe-core) por cada pantalla, diálogo y tema.
+
+*Revisado el 2026-12-13, sin fallos en la comprobación automática. Sin comprobar todavía: un lector de pantalla real (NVDA, Narrador o VoiceOver).* Tu app empieza con esta base, pero tus pantallas tienes que comprobarlas tú: [cómo hacerlo](./dbv-specs-ops/docs/ACCESSIBILITY.md).
 
 ## 🤖 IA integrada (opcional)
 

@@ -13,6 +13,33 @@ el prefijo `template-v` en los tags de git (`template-vX.Y.Z`) — deliberadamen
 
 ---
 
+## [template-v0.7.0] — 2026-12-13
+
+Accesibilidad WCAG 2.2 AA: parte de la auditoría de `dbv-unreal-ai` 0.9.0 (REQ-145) y añade lo que faltaba al repetirla aquí.
+
+### Added
+- **`npm run test:e2e` comprueba la accesibilidad** (`scripts/e2e/a11y.e2e.mjs`): axe-core en cada pantalla y diálogo con los 10 temas, el foco con pulsaciones reales y la ventana a 320 px. **En tu app, añade ahí cada pantalla nueva.**
+- **`src/a11y/dialogFocus.js`** (canónico): el foco entra en el diálogo al abrirlo, no sale con Tab y vuelve al botón que lo abrió. Escape cierra también «Acerca de» y el aviso de cambios sin guardar.
+- **Zoom con Ctrl y + o −** en la ventana: Tauri lo trae apagado.
+- Variables nuevas de cada tema: `--accent-text` (enlaces) y `--control-border` (bordes de los campos).
+
+### Changed
+- **Contraste de los 10 temas:** todo el texto llega a 4,5:1 (antes se admitía 3:1 en el secundario y en el código), también los avisos y distintivos sobre su propio fondo. Los bordes de los campos llegan a 3:1. Cambian un poco algunos tonos; los 18 colores de tu tema Personalizado no se tocan.
+- La barra de botones pasa a otra línea si no cabe, y «reducir movimiento» del sistema apaga las animaciones.
+
+### Fixed
+- **Revisión de cambios de la IA:** la casilla de cada fichero estaba dentro del desplegable y un lector de pantalla no la anunciaba; además, al marcarla se cerraba el fichero y se perdía el foco.
+- La conversación, el código y la guía se pueden desplazar con el teclado.
+- Los botones de icono, el selector de idioma y los botones de cada conexión dicen qué son. Los encabezados de una respuesta de la IA ya no se saltan niveles.
+
+### Para llevarlo a otra app
+1. `node scripts/sync-ai.mjs --apply <app>` actualiza los temas, el Markdown, la guía y el asistente de conexión.
+2. Copia `src/a11y/dialogFocus.js`, cárgalo y llama a `DBVDialogFocus.manage()` con cada diálogo, como en `src/main.js`. A partir de ahí lo mantiene el script.
+3. A mano, porque son de cada app: `ai.css`, `chatPanel.js`, `reviewView.js`, `acpView.js` e `inline.js`.
+4. Adapta `scripts/e2e/a11y.e2e.mjs` a tus pantallas. **Heredar esto no hace accesible el resto de tu app:** hay que comprobarla.
+
+---
+
 ## [template-v0.6.0] — 2026-12-12
 
 ### Added — menú «Temas y colores» común (de `dbv-md-reader`, RF-49 y RF-50)

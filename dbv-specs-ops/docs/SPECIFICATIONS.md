@@ -68,7 +68,7 @@
   - Se aplica antes de pintar, sin parpadeo, y se guarda. Un cambio en una ventana llega a las demás de la misma app.
   - Sin tema guardado, sigue el claro u oscuro del sistema, salvo que la app fije otro por defecto.
   - Los colores guardados se validan como `#rrggbb` contra una lista cerrada de nombres. Cualquier otro valor se descarta.
-  - *Aceptación:* test de contraste en cada tema curado (texto principal ≥ 4,5:1; texto secundario y colores de código ≥ 3:1), test de valores manipulados y el panel de IA legible en los 11 temas.
+  - *Aceptación:* test de contraste en cada tema curado (todo el texto ≥ 4,5:1 desde la `template-v0.7.0`, ver RF-13), test de valores manipulados y el panel de IA legible en los 11 temas.
 - [x] **RF-11 — Diálogo «Temas y colores» y botones rápidos:** tarjetas con muestra, tres botones de la cabecera configurables, «Copiar paleta desde… · Copiar y activar», editor de los 18 colores y nota de contraste WCAG en vivo.
   - Se usa entero con teclado (flechas, Inicio, Fin, Escape) y cabe en 640×520 con su propio scroll. Textos en español e inglés.
   - *Aceptación:* banco e2e que activa un tema desde una tarjeta y desde un botón rápido, reasigna un botón, copia una paleta, edita un color, recarga y comprueba que todo se conserva.
@@ -76,6 +76,14 @@
   - Lo propio de cada app va en `src/theme/themeConfig.js`, que el script nunca toca: claves de `localStorage`, tema y botones por defecto, y colores extra (p. ej. las alertas de `dbv-md-reader`).
   - Adoptarlo no hace perder a nadie su tema, sus botones ni su Personalizado.
   - *Aceptación:* `--check` detecta una copia modificada y `--apply` la repara sin tocar `themeConfig.js`.
+
+### 3.4. Accesibilidad WCAG 2.2 AA (especificado 2026-12-13)
+*Parte del REQ-145 de `dbv-unreal-ai`. Método y límites: `dbv-specs-ops/docs/ACCESSIBILITY.md`.*
+
+- [x] **RF-13 — Temas, diálogos e IA accesibles:** contraste de 4,5:1 en todo el texto de los 10 temas (también avisos y distintivos sobre su fondo) y de 3:1 en bordes de campos y foco; foco gestionado en todos los diálogos; nombre en cada control; zonas desplazables al alcance del teclado; zoom del WebView activado.
+  - *Aceptación:* tests de contraste por tema, de foco y de la tarjeta de revisión. Los colores que elige el usuario en el Personalizado no se cambian.
+- [x] **RF-14 — Comprobación automática en el repositorio:** `scripts/e2e/a11y.e2e.mjs` pasa axe-core por cada pantalla, diálogo y tema, comprueba el foco con pulsaciones reales y que nada se salga a 320 px.
+  - *Aceptación:* el banco sin fallos. **Sin comprobar:** un lector de pantalla real y el zoom en la app instalada en macOS y Linux.
 
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 *Enlace directo con `ARCHITECTURE.md`.*
