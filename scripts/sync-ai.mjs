@@ -56,6 +56,12 @@ export const CANONICAL_AI_CONNECTION_FILES = [
   'src/ai/backend.js',
   'src/ai/guide.js',
   'src/ai/markdown.js',
+  // Desde la template-v0.8.0: modelos de los agentes (los importan acpSession.js y connectWizard.js) y lo que el
+  // panel enseña mientras trabaja la IA (estado, actividad agrupada y fallos que el agente escribe como respuesta).
+  'src/ai/agentModels.js',
+  'src/ai/agentFailure.js',
+  'src/ai/workStatus.js',
+  'src/ai/activityLog.js',
   'tests/ai/connectWizard.test.js',
   'tests/ai/acp.test.js',
   'tests/ai/guide.test.js',
@@ -104,7 +110,11 @@ export const ADAPTED_FILES = ['src/ai/autonomy.js'];
 const BRIDGE_KEYS = ['ai.agentSigningIn'];
 
 /** Estilos que el `ai.css` de cada app debe tener para lo canónico. */
-const CSS_SNIPPETS = [{ snippet: '.ai-guide', why: 'la ventana de la guía (guide.js)' }];
+const CSS_SNIPPETS = [
+  { snippet: '.ai-guide', why: 'la ventana de la guía (guide.js)' },
+  { snippet: '.ai-status', why: 'el indicador de si la IA trabaja (workStatus.js)' },
+  { snippet: '.ai-act', why: 'la actividad agrupada por acción (activityLog.js)' },
+];
 
 function splitHeaderAndBody(content) {
   const normalized = content.replace(/\r\n/g, '\n');

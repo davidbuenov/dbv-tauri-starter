@@ -12,7 +12,9 @@
 // y el campo de texto con menciones `@`. Lo que hace cada acción lo decide
 // `aiApp.js` a través de los callbacks.
 
+import { createActivityLog } from './activityLog.js';
 import { t } from './i18nBridge.js';
+import { createWorkStatus } from './workStatus.js';
 import { looksLikeEdit } from './proposal.js';
 
 /** Cada cuántos ms se pinta el razonamiento acumulado (agrupa los trozos que llegan muy seguidos). */
@@ -32,7 +34,8 @@ function button(label, onClick, className = 'icon-button icon-button--small', ti
   node.type = 'button';
   if (title) {
     node.title = title;
-    node.setAttribute('aria-label', title); // el texto es un icono: no dice nada en un lector de pantalla
+    // Un icono no dice nada en un lector de pantalla. Con texto, el nombre es el texto: si no, no responde al control por voz.
+    if (!/\p{L}/u.test(label)) node.setAttribute('aria-label', title);
   }
   node.addEventListener('click', onClick);
   return node;
@@ -127,15 +130,20 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
   const stopButton = button(t('ai.stop'), () => callbacks.onStop(), 'button button--compact hidden');
   const sendButton = button(t('ai.send'), () => send(), 'button button--primary button--compact');
   composerActions.append(attachSection, autonomy, attachments, speed, usage, stopButton, sendButton);
-  composer.append(mentionList, input, composerActions);
+  // Mensajes escritos con la IA trabajando, a la espera de que los lea.
+  const queue = el('div', 'ai-panel__queue hidden');
+  queue.setAttribute('role', 'status');
+  const status = createWorkStatus();
+  composer.append(status.node, mentionList, queue, input, composerActions);
   host.append(header, destination, warning, contextBar, messages, composer);
 
   let files = [];
   let mentionIndex = 0;
 
+  // Con la IA trabajando también se envía: `aiApp.js` lo pone en cola o se lo pasa ya al agente.
   function send() {
     const text = input.value.trim();
-    if (!text || sendButton.disabled) return;
+    if (!text) return;
     input.value = '';
     hideMentions();
     callbacks.onSend(text);
@@ -217,7 +225,8 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
       files = list;
     },
     setConnections(list, activeId) {
-      connection.replaceChildren(...list.map((c) => new Option(`${c.name} · ${c.model}`, c.id, false, c.id === activeId)));
+      // `modelLabel`: el modelo que se usa de verdad (un agente puede no aceptar el guardado); vacío, solo el nombre.
+      connection.replaceChildren(...list.map((c) => new Option([c.name, c.modelLabel ?? c.model].filter(Boolean).join(' · '), c.id, false, c.id === activeId)));
     },
     setConversations(list, activeId) {
       conversations.replaceChildren(...list.map((c) => new Option(c.title || t('ai.untitled'), c.id, false, c.id === activeId)));
@@ -233,6 +242,8 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
     /** Elementos del contexto: cada uno se puede quitar. */
     setContext(items, onRemove) {
       contextBar.replaceChildren(el('span', 'ai-panel__context-label', t('ai.contextTitle')));
+      // Sin nada que enseñar, ni la etiqueta «Contexto:» sola.
+      contextBar.classList.toggle('hidden', !items.length);
       for (const item of items) {
         const chip = el('span', `ai-chip${item.included ? '' : ' ai-chip--out'}${item.trimmed && item.included ? ' ai-chip--trimmed' : ''}`);
         chip.title = item.included ? (item.trimmed ? t('ai.chipTrimmed') : `~${item.tokens} tokens`) : t('ai.chipOut');
@@ -252,9 +263,34 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
     setCanAttachSection(can) {
       attachSection.classList.toggle('hidden', !can);
     },
-    setBusy(busy) {
-      sendButton.disabled = busy;
+    /** `outcome`: cómo acabó (`done`, `stopped` o `failed`), para decirlo al parar. */
+    setBusy(busy, outcome = 'done') {
+      if (busy) status.start();
+      else status.end(outcome);
+      // Con la IA trabajando se puede seguir escribiendo: el mensaje le llega en cuanto puede leerlo.
+      input.placeholder = t(busy ? 'ai.inputBusyPlaceholder' : 'ai.inputPlaceholder');
       stopButton.classList.toggle('hidden', !busy);
+    },
+    /** Hay un permiso o una pregunta esperando a la persona. */
+    setAsking: (value) => status.asking(value),
+    /** La IA sigue viva, aunque no haya nada que pintar (p. ej. razona). */
+    signal: () => status.signal(),
+    /** Mensajes en cola: `{label, hint, sending}`. «Enviar ahora» solo si hay `onSendNow` (interrumpe lo que hace la IA). */
+    setQueue(items, { onSendNow = null, onRemove }) {
+      queue.classList.toggle('hidden', !items.length);
+      queue.replaceChildren(...items.map((item) => {
+        const row = el('div', 'ai-queue__item');
+        row.append(el('span', 'ai-queue__text', item.label), el('span', 'ai-queue__hint', item.hint));
+        if (!item.sending) {
+          if (onSendNow) row.append(button(t('ai.sendNow'), () => onSendNow(item), 'button button--compact ai-queue__now', t('ai.sendNowHint')));
+          row.append(button('×', () => onRemove(item), 'ai-chip__remove', t('ai.queueRemove')));
+        }
+        return row;
+      }));
+    },
+    /** Devuelve al cuadro un texto que no llegó a enviarse, delante de lo que se esté escribiendo. */
+    returnToInput(text) {
+      input.value = [text, input.value].filter((part) => part.trim()).join('\n\n');
     },
     setUsage(text) {
       usage.textContent = text;
@@ -264,6 +300,7 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
       speed.textContent = text;
     },
     clearMessages() {
+      status.clear();
       messages.replaceChildren();
     },
     /** Sugerencias de inicio. */
@@ -283,7 +320,7 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
      * plegable de razonamiento, que solo se muestra y nunca se guarda.
      */
     addAssistant(initial = '', { toolsOffered = false } = {}) {
-      const bubble = el('div', 'ai-msg ai-msg--assistant md');
+      let bubble = el('div', 'ai-msg ai-msg--assistant md');
       const activityRow = el('div', 'ai-activity-row');
       const activityLine = el('div', 'ai-activity hidden');
       activityLine.setAttribute('role', 'status');
@@ -297,12 +334,24 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
       // La lista de mensajes es `aria-live`: el razonamiento no se anuncia, solo el indicador de estado.
       thinkBox.setAttribute('aria-live', 'off');
       thinkBox.append(thinkSummary, thinkText);
-      const body = el('div', 'ai-msg__body');
+      let body = el('div', 'ai-msg__body');
       bubble.append(activityRow, thinkBox, body);
       let text = initial;
+      // Con un agente un turno entero usa una sola burbuja: si tras ella se añadió un paso o una tarjeta de permiso,
+      // el texto que sigue empieza una burbuja nueva al final (orden cronológico) y `segmentStart` marca dónde.
+      let segmentStart = 0;
       if (text) renderInto(body, text);
       messages.append(bubble);
       scrollToEnd();
+      const continueAtEnd = () => {
+        if (!bubble.nextSibling) return;
+        if (!text.slice(segmentStart).trim() && thoughtStart === null) bubble.classList.add('hidden');
+        bubble = el('div', 'ai-msg ai-msg--assistant md');
+        body = el('div', 'ai-msg__body');
+        bubble.append(activityRow, body);
+        messages.append(bubble);
+        segmentStart = text.length;
+      };
 
       let activityKind = null;
       let thoughtStart = null;
@@ -337,9 +386,13 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
 
       const api = {
         text: () => text,
+        /** El último tramo: lo que el agente escribió tras su último paso. */
+        lastText: () => text.slice(segmentStart),
         append(chunk) {
+          status.signal(true);
+          continueAtEnd();
           text += chunk;
-          body.textContent = text;
+          body.textContent = text.slice(segmentStart);
           scrollToEnd();
         },
         /**
@@ -374,6 +427,7 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
             paintSummary();
             timer = setInterval(paintSummary, 1000);
           }
+          status.signal();
           pendingThought += chunk;
           // Un modelo que razona emite cientos de trozos por segundo: se pintan agrupados.
           if (frame === null) frame = setTimeout(flushThought, THOUGHT_PAINT_MS);
@@ -388,15 +442,29 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
           paintSummary();
         },
         finish(final = text) {
-          text = final;
+          // Con varios tramos, `final` (lo acumulado) no se vuelve a pintar entero: cada burbuja lleva el suyo.
+          if (segmentStart === 0) text = final;
           api.endThinking();
           api.activity(null);
-          if (text.trim()) renderInto(body, text);
+          const shown = text.slice(segmentStart);
+          if (shown.trim()) renderInto(body, shown);
           else if (thoughtStart === null) bubble.remove();
           scrollToEnd();
         },
       };
       return api;
+    },
+    /** La actividad del turno que empieza, agrupada por acción. Queda en `activity` para quien añada algo. */
+    startActivity() {
+      const log = createActivityLog({
+        onRunning: (label) => status.doing(label),
+        append(node) {
+          messages.append(node);
+          scrollToEnd();
+        },
+      });
+      this.activity = log;
+      return log;
     },
     addStep(label) {
       messages.append(el('div', 'ai-step', `⋯ ${label}`));

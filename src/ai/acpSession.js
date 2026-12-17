@@ -17,6 +17,7 @@
 // Las consultas sueltas (`askAside`, p. ej. «Mejorar con IA») van en otra sesión
 // del mismo agente, sin servidores MCP: solo devuelven texto, nunca tocan nada.
 
+import { sessionModel } from './agentModels.js';
 import { APP_NAME } from './appInfo.js';
 
 /** Versión del protocolo ACP que habla la app. */
@@ -28,6 +29,9 @@ export const ASIDE_TIMEOUT_MS = 120_000;
 /** Lo que se responde a una sesión de consulta suelta que pide algo: no tiene acceso a nada. */
 const ASIDE_REFUSAL = 'consulta suelta: sin acceso a ficheros ni herramientas';
 
+/** Texto de una herramienta que falló, en una línea. */
+const contentText = (update) => (update.content ?? []).map((item) => item?.content?.text ?? '').join(' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+
 /**
  * Traduce una actualización de sesión (`session/update`) a algo que pintar.
  * @returns {{type: 'text'|'thought'|'tool'|'plan'|'mode'|'ignore', text?: string, title?: string, status?: string, id?: string, entries?: Array, modeId?: string}}
@@ -37,8 +41,8 @@ export function describeUpdate(update) {
   let result = { type: 'ignore' };
   if (kind === 'agent_message_chunk' && update.content?.type === 'text') result = { type: 'text', text: update.content.text ?? '' };
   else if (kind === 'agent_thought_chunk' && update.content?.type === 'text') result = { type: 'thought', text: update.content.text ?? '' };
-  else if (kind === 'tool_call') result = { type: 'tool', id: update.toolCallId, title: update.title ?? update.kind ?? '', status: update.status ?? 'pending' };
-  else if (kind === 'tool_call_update') result = { type: 'toolUpdate', id: update.toolCallId, title: update.title ?? '', status: update.status ?? '' };
+  else if (kind === 'tool_call') result = { type: 'tool', id: update.toolCallId, title: update.title ?? update.kind ?? '', status: update.status ?? 'pending', kind: update.kind ?? '', args: update.rawInput ?? null };
+  else if (kind === 'tool_call_update') result = { type: 'toolUpdate', id: update.toolCallId, title: update.title ?? '', status: update.status ?? '', error: update.status === 'failed' ? contentText(update) : '' };
   else if (kind === 'plan') result = { type: 'plan', entries: (update.entries ?? []).map((entry) => ({ content: entry.content ?? '', status: entry.status ?? 'pending' })) };
   else if (kind === 'current_mode_update' && typeof update.currentModeId === 'string') result = { type: 'mode', modeId: update.currentModeId };
   return result;
@@ -120,8 +124,12 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
   let conversationId = null;
   let agentInfo = null;
   let images = false;
+  /** ¿Admite mensajes con el turno en marcha (`_session/steering`, anunciado en `initialize`)? */
+  let steering = false;
   /** Modos de permisos que anuncia el agente en `session/new` (`{ currentModeId, availableModes }`) o `null`. */
   let modes = null;
+  /** Modelo en uso según el agente, y si ha rechazado el pedido: `{ requested, rejected, current }`. */
+  let model = null;
   let listening = null;
   /** Sesiones de consulta suelta abiertas: id → recoge su texto. */
   const asides = new Map();
@@ -200,7 +208,7 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
       root === currentRoot &&
       conversationId === targetConversationId
     ) {
-      return { fresh: false, agentInfo, images, modes };
+      return { fresh: false, agentInfo, images, modes, model };
     }
     await backend.acpStop();
     const started = await backend.acpStart(nextSpec, currentRoot);
@@ -230,29 +238,37 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
     conversationId = targetConversationId;
     sessionId = session.value.sessionId;
     agentInfo = init.value?.agentInfo ?? null;
+    steering = init.value?._meta?.steering?.supported === true;
     images = Boolean(init.value?.agentCapabilities?.promptCapabilities?.image);
     const announced = session.value?.modes;
     modes = announced && Array.isArray(announced.availableModes)
       ? { currentModeId: announced.currentModeId ?? null, availableModes: announced.availableModes.filter((m) => m && typeof m.id === 'string') }
       : null;
     const cleanModel = effectiveModelOf(nextSpec);
+    let config = session.value?.configOptions;
+    let rejected = false;
     if (cleanModel) {
-      await backend.acpRequest('session/set_config_option', {
+      const set = await backend.acpRequest('session/set_config_option', {
         sessionId,
         configId: 'model',
         value: cleanModel,
       });
+      config = set.value?.configOptions ?? config;
+      // Solo cuenta como rechazo si el agente deja elegir modelo: otros lo reciben al arrancar y no admiten la opción.
+      rejected = !set.ok && sessionModel(config) !== null;
     }
     if (nextSpec.reasoningEffort && nextSpec.reasoningEffort !== 'off') {
       const options = Array.isArray(session.value?.configOptions) ? session.value.configOptions : [];
       const effortConfigId = options.find((o) => o.id === 'effort' || o.id === 'reasoning_effort' || o.category === 'thought_level')?.id ?? 'effort';
-      await backend.acpRequest('session/set_config_option', {
+      const set = await backend.acpRequest('session/set_config_option', {
         sessionId,
         configId: effortConfigId,
         value: nextSpec.reasoningEffort,
       });
+      config = set.value?.configOptions ?? config;
     }
-    return { fresh: true, agentInfo, images, modes };
+    model = { requested: cleanModel, rejected, current: sessionModel(config) };
+    return { fresh: true, agentInfo, images, modes, model };
   }
 
   /**
@@ -264,6 +280,17 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
     const result = await backend.acpRequest('session/prompt', { sessionId, prompt: blocks });
     const changes = await backend.acpChanges();
     return { result, changes: changes.ok ? changes.value : [] };
+  }
+
+  /**
+   * Un mensaje del usuario para el turno que está en marcha (extensión `_session/steering`: Claude Code y Codex). Un
+   * segundo `session/prompt` no vale: los agentes sin esta extensión mezclarían los dos turnos.
+   * @returns {Promise<boolean>} `true` si el agente lo ha recibido; si no, el mensaje sigue siendo de la app.
+   */
+  async function steer(blocks) {
+    if (!sessionId || !steering) return false;
+    const result = await backend.acpRequest('_session/steering', { sessionId, prompt: blocks, _meta: { steering: { idleBehavior: 'promptRequired' } } });
+    return result.ok && result.value?.outcome === 'injected';
   }
 
   /**
@@ -302,6 +329,7 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
   return {
     ensureSession,
     prompt,
+    steer,
     askAside,
     cancel: () => sessionId && backend.acpNotify('session/cancel', { sessionId }),
     stop: async () => {
@@ -310,6 +338,7 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
       conversationId = null;
       agentInfo = null;
       images = false;
+      steering = false;
       modes = null;
       await backend.acpStop();
     },
@@ -332,6 +361,9 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
     },
     get modes() {
       return modes;
+    },
+    get images() {
+      return images;
     },
     get sessionId() {
       return sessionId;

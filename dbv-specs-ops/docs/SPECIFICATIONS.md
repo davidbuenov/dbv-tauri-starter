@@ -85,6 +85,18 @@
 - [x] **RF-14 — Comprobación automática en el repositorio:** `scripts/e2e/a11y.e2e.mjs` pasa axe-core por cada pantalla, diálogo y tema, comprueba el foco con pulsaciones reales y que nada se salga a 320 px.
   - *Aceptación:* el banco sin fallos. **Sin comprobar:** un lector de pantalla real y el zoom en la app instalada en macOS y Linux.
 
+### 3.5. La IA mientras trabaja (especificado 2026-12-17)
+*Traído de `dbv-unreal-ai` 0.10.0 (sus REQ-67, REQ-146 y REQ-149..REQ-151), probado allí en vivo con Antigravity y Claude Code. Tests: `tests/ai/agentTurn.test.js` y `tests/ai/acp.test.js`.*
+
+- [x] **RF-15 — Escribir a la IA mientras trabaja:** «Enviar» funciona con un turno en marcha. El asistente integrado lee el mensaje antes de su siguiente paso (también si iba a acabar). Un agente que anuncia `_session/steering` (Claude Code, Codex) lo recibe ya; los demás (Antigravity), al acabar el turno o con «Enviar ahora», que lo interrumpe sin perder la conversación. Con una pregunta del agente abierta, lo escrito es la respuesta. «Detener» no envía la cola: el texto vuelve al cuadro. El host puede parar el turno de un agente antes de empezar (`host.beforeAgentTurn`) sin perder el texto.
+  - *Aceptación:* la cola se envía sola solo tras un turno bueno o interrumpido a propósito; un mensaje que el agente no pudo recibir a mitad de turno no se pierde.
+- [x] **RF-16 — Qué está haciendo la IA:** un indicador fijo sobre el cuadro de texto dice si trabaja (con qué y desde cuándo no da señales), si espera una respuesta de la persona y cómo acabó, con la hora. Las llamadas a herramientas se agrupan en una línea por acción que se actualiza («✓ Consultar documentos · 3»), con los fallos a la vista y lo que no preguntó por el nivel de autonomía dicho en el detalle. El texto que el agente escribe tras un paso va en otra burbuja, después del paso. Un botón con texto no lleva `aria-label` (el nombre es su texto, y así responde al control por voz).
+  - *Aceptación:* tests del registro de actividad y del indicador, también con relojes falsos (tiempo en marcha y que no quedan temporizadores al acabar).
+- [x] **RF-17 — Un agente que sigue tras cerrar el turno o falla en silencio:** si un agente escribe como respuesta el error de su servicio («Request contains an invalid argument.»), se explica y se ofrece «Continuar». Si sigue trabajando con el turno cerrado, la app vuelve a estar ocupada, enseña lo que hace y se puede detener; si no hace caso a «Detener», se cierra su proceso. Las preguntas de Antigravity (que llegan como permisos) enseñan cada respuesta en su botón.
+  - *Aceptación:* un error suelto se reconoce y una respuesta que hable de errores no; la cola de un turno que acaba bien no lo reabre.
+- [x] **RF-18 — El modelo que usa de verdad un agente:** si el agente no acepta el modelo guardado, la conversación lo dice y enseña el que está usando; Ajustes marca como «ya no está disponible» un modelo retirado (no enseña el primero de la lista en su lugar) y no deja elegir los que el agente rechaza. Antigravity ya no tiene modelo por defecto: retira modelos a menudo.
+  - *Aceptación:* sin lista de la CLI no se afirma que el modelo haya desaparecido.
+
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 *Enlace directo con `ARCHITECTURE.md`.*
 
