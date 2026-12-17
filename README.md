@@ -4,7 +4,7 @@
 
 **Español** · [English](./README.en.md)
 
-[![Release template-v0.7.0](https://img.shields.io/badge/Release-template--v0.7.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-tauri-starter/releases)
+[![Release template-v0.8.0](https://img.shields.io/badge/Release-template--v0.8.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-tauri-starter/releases)
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat)](./LICENSE)
 [![Windows](https://img.shields.io/badge/Windows-10_%2F_11_(WebView2)-0078D7?style=flat&logo=windows&logoColor=white)](./dbv-specs-ops/docs/NATIVE_APPS_RELEASE_CI.md)
 [![macOS](https://img.shields.io/badge/macOS-Universal_(.dmg)-000000?style=flat&logo=apple&logoColor=white)](./dbv-specs-ops/docs/NATIVE_APPS_RELEASE_CI.md)
@@ -54,6 +54,8 @@ La plantilla trae la **misma conexión a IAs que todas las apps DBV**: una IA lo
 <p align="center"><img src="docs/assets/ia-revision.es.webp" alt="El asistente propone dos correcciones en un documento, con los botones «Aplicar lo marcado» y «Rechazar»" width="820"></p>
 
 *La IA propone los cambios y tú decides cuáles se aplican.*
+
+**Mientras trabaja**, siempre sabes qué hace: un indicador sobre el cuadro de texto lo dice (o si espera tu respuesta), y sus acciones salen agrupadas, una línea por tipo, con los fallos a la vista. Puedes seguir escribiéndole: lo lee en su siguiente paso, al acabar o al momento, según el agente. Si un agente falla en silencio o sigue trabajando tras dar el turno por cerrado, la app te lo dice y te deja detenerlo o continuar.
 
 Cómo conectar cada IA, paso a paso: [**docs/IA.md**](./docs/IA.md) · [English](./docs/IA.en.md). La misma guía se abre **dentro de la app**, sin conexión, desde *Conectar una IA*.
 

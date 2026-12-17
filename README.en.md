@@ -4,7 +4,7 @@
 
 [Español](./README.md) · **English**
 
-[![Release template-v0.7.0](https://img.shields.io/badge/Release-template--v0.7.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-tauri-starter/releases)
+[![Release template-v0.8.0](https://img.shields.io/badge/Release-template--v0.8.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-tauri-starter/releases)
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat)](./LICENSE)
 [![Windows](https://img.shields.io/badge/Windows-10_%2F_11_(WebView2)-0078D7?style=flat&logo=windows&logoColor=white)](./dbv-specs-ops/docs/NATIVE_APPS_RELEASE_CI.md)
 [![macOS](https://img.shields.io/badge/macOS-Universal_(.dmg)-000000?style=flat&logo=apple&logoColor=white)](./dbv-specs-ops/docs/NATIVE_APPS_RELEASE_CI.md)
@@ -56,6 +56,8 @@ The template ships the **same AI connection as every DBV app**: a local AI (Olla
 <p align="center"><img src="docs/assets/ia-revision.en.webp" alt="The assistant proposes two corrections to a document, with buttons to apply the selected ones or reject them" width="820"></p>
 
 *The AI proposes the changes and you decide which ones are applied.*
+
+**While it works**, you always know what it is doing: an indicator above the text box says so (or whether it is waiting for your answer), and its actions are grouped, one line per kind, with failures in plain sight. You can keep writing to it: it reads your message at its next step, when it finishes or right away, depending on the agent. If an agent fails silently or keeps working after ending its turn, the app tells you and lets you stop it or continue.
 
 How to connect each AI, step by step: [**docs/IA.en.md**](./docs/IA.en.md) · [Español](./docs/IA.md). The same guide opens **inside the app**, offline, from *Connect an AI*.
 

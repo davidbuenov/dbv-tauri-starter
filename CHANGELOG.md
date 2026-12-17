@@ -13,6 +13,35 @@ el prefijo `template-v` en los tags de git (`template-vX.Y.Z`) — deliberadamen
 
 ---
 
+## [template-v0.8.0] — 2026-12-17
+
+La IA mientras trabaja: lo común que mejoró `dbv-unreal-ai` 0.10.0, probado allí en vivo con Antigravity y Claude Code (RF-15..RF-18).
+
+### Added
+- **Escribir a la IA mientras trabaja** (RF-15). «Enviar» ya no se bloquea. El asistente integrado lee el mensaje antes de su siguiente paso. Claude Code y Codex lo reciben al momento (`_session/steering`); Antigravity, al acabar el turno o con **Enviar ahora**, que lo interrumpe sin perder la conversación. Con una pregunta del agente abierta, lo que escribes es la respuesta. **Detener** devuelve el texto al cuadro en vez de enviarlo.
+- **Indicador de si la IA trabaja** (RF-16, `src/ai/workStatus.js`): fijo sobre el cuadro de texto. Dice qué hace, cuánto lleva sin dar señales, si espera tu respuesta y cómo acabó, con la hora.
+- **Actividad agrupada** (RF-16, `src/ai/activityLog.js`): una línea por acción que se actualiza («✓ Consultar documentos · 3»), con los fallos a la vista. Sustituye a la lista de pasos `⋯` y a los avisos «Permitido por el nivel de autonomía».
+- **Fallos que el agente escribe como respuesta** (RF-17, `src/ai/agentFailure.js`): se explican y se ofrece **Continuar**. Si el agente sigue trabajando con el turno cerrado, la app lo enseña y deja detenerlo. Si no hace caso a Detener, cierra su proceso.
+- **El modelo que usa de verdad un agente** (RF-18, `src/ai/agentModels.js`): si no acepta el guardado, la conversación lo dice; Ajustes marca los modelos retirados y no deja elegir los que el agente rechaza.
+- `host.beforeAgentTurn()` (opcional): la app puede parar el turno de un agente antes de que toque nada (en `dbv-unreal-ai`, para ofrecer un punto de guardado). Si devuelve `false`, el texto vuelve al cuadro.
+- `host.describeActivity(call)` (opcional): nombres propios para las acciones de tu app en la actividad.
+- `tests/ai/agentTurn.test.js`: 32 tests nuevos. Es el primero que prueba `aiApp.js` entero.
+
+### Changed
+- `agentModels.js`, `agentFailure.js`, `workStatus.js` y `activityLog.js` pasan a ser **canónicos**: `sync-ai.mjs` los copia y los vigila, y también comprueba sus estilos (`.ai-status`, `.ai-act`) en el `ai.css` de cada app.
+- Las preguntas de Antigravity llegan como permisos: ahora cada respuesta va en su botón, con «El agente te pregunta». Un permiso con dos opciones del mismo tipo enseña el texto del agente.
+- El texto que el agente escribe tras un paso va en otra burbuja, después del paso (antes se añadía arriba, a la burbuja del principio del turno).
+- Antigravity ya no tiene modelo por defecto: retira modelos a menudo y sin elegir uno usa el suyo.
+- Los botones con texto ya no llevan `aria-label`: su nombre es el texto, y así responden al control por voz.
+
+### Fixed
+- Un agente que escribe un fichero fuera de turno, o con un cambio que no se puede proponer, recibe un error en vez de creer que se escribió.
+
+### Para llevarlo a otra app
+1. `node scripts/sync-ai.mjs --apply <app>` trae los ficheros canónicos, también los cuatro nuevos.
+2. A mano, porque son de cada app: `aiApp.js` (cola, `runAgentTurn`, `describeCall`, `noteSessionModel`), `chatPanel.js` (`setBusy(busy, outcome)`, `setQueue`, `setAsking`, `signal`, `returnToInput`, `startActivity`, burbujas por tramos), `agentLoop.js` (`onStepStart`, `takeMessages`), `acpView.js` (`isAgentQuestion`), las claves de `translations.js` y los estilos de `ai.css`. Sirve de guía el diff de esta versión.
+3. Pasa `tests/ai/agentTurn.test.js` adaptado a tu host.
+
 ## [template-v0.7.0] — 2026-12-13
 
 Accesibilidad WCAG 2.2 AA: parte de la auditoría de `dbv-unreal-ai` 0.9.0 (REQ-145) y añade lo que faltaba al repetirla aquí.
