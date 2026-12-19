@@ -2,9 +2,9 @@
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: Plantilla de inicio de Tauri v2 + dbv-specs-ops con la IA opcional (local, nube con clave en el almacén del SO y agentes por suscripción vía ACP) que sirve de **implementación de referencia** para todas las apps DBV.
-* **Estado actual**: `template-v0.8.0` (la IA mientras trabaja, de `dbv-unreal-ai` 0.10.0) preparada en local; la última publicada es la `template-v0.7.0`. Framework `dbv-specs-ops` 3.4.0 en nivel Recomendado.
+* **Estado actual**: `template-v0.9.0` publicada el 2026-12-19: adjuntos y ganchos de la app (RF-19, RF-20). Framework `dbv-specs-ops` 3.4.0 en nivel Recomendado.
 * **Última decisión técnica**: una sola guía de IA y una sola conexión a IAs para todas las apps (ADR-036 de `memory.md`).
-* **Próximo paso**: llevar el menú de temas a `dbv-md-reader`.
+* **Próximo paso**: David actualiza las apps una por una, cada una por su cuenta.
 
 ## 🗂️ Pendiente, por orden (2026-12-12)
 
@@ -17,8 +17,10 @@
 - [x] **Publicar `template-v0.6.0`** (2026-12-12).
 - [x] **Publicar `template-v0.7.0`** (RF-13 y RF-14), después de `dbv-specs-ops` 3.4.0.
 - [x] **La IA mientras trabaja** (RF-15..RF-18, 2026-12-17): traído de `dbv-unreal-ai` 0.10.0. Cola de mensajes y `_session/steering`, indicador de estado, actividad agrupada, fallos escritos como respuesta, agente que sigue tras cerrar el turno y modelo en uso. Cuatro ficheros canónicos nuevos (`agentModels.js`, `agentFailure.js`, `workStatus.js`, `activityLog.js`). Vitest 272/272 (32 nuevos en `tests/ai/agentTurn.test.js`) y los tres bancos e2e en verde. `dbv-unreal-ai` queda idéntica en los canónicos (`sync-ai --check` OK). **Sin probar en el starter con agentes reales**: se probó en vivo en `dbv-unreal-ai`.
-- [ ] **Publicar `template-v0.8.0`** y propagarla a `dbv-md-reader`, `dbv-typst-editor` y `dbv-combinar-correspondencia` (a mano `aiApp.js`, `chatPanel.js`, `agentLoop.js`, `acpView.js`, traducciones y estilos; ver «Para llevarlo a otra app» del CHANGELOG).
-- [ ] **Quedan en `dbv-unreal-ai` y podrían subir** (no son de la 0.10.0): imágenes adjuntas y pegadas (`attachments.rs`, `userMessage`, `canSeeImages`), `checkPath` en `proposal.js` y `tools.js`, `domain`/`agentPreamble` en `context.js`, `is_markdown` en `check.rs` y `fnv1a` público en `store.rs`.
+- [x] **Publicar `template-v0.8.0`** (2026-12-17).
+- [x] **Publicar `template-v0.9.0`** (RF-19 y RF-20, 2026-12-19).
+- [ ] **Propagar la 0.8.0 y la 0.9.0 juntas** (lo hace David, app por app), con sus tests y su versión: `dbv-md-reader`, `dbv-typst-editor` y `dbv-combinar-correspondencia`. A mano `aiApp.js`, `chatPanel.js`, `agentLoop.js`, `acpView.js`, traducciones y estilos (ver «Para llevarlo a otra app» del CHANGELOG). `dbv-unreal-ai` ya tiene los adjuntos: le falta cambiar su copia por `attachments.js` y `attachments.rs`.
+- [x] **Lo común que quedaba en `dbv-unreal-ai`** (2026-12-19): adjuntos, `checkPath`, `domain`/`agentPreamble`, `contextNotes`, `is_markdown`, `fnv1a` y los arreglos del banco e2e. Se quedan allí por ser de Unreal o no tener otra app que los use: Play, caja negra, recetas, captura del viewport, deshacer por turno, herramientas propias (`extraTools`) y `mcpServers` del host, y «Mejorar con IA» (`askAside`). **Sin probar con un modelo con visión ni un agente reales en el starter.**
 - [ ] **Probar con un lector de pantalla** (NVDA o Narrador): es lo que falta para poder decir «cumple» y no «revisada».
 - [ ] **Accesibilidad, app por app:** propagar, adaptar `a11y.e2e.mjs` y arreglar lo que salga. `dbv-unreal-ai` ya está revisada, pero conserva la casilla dentro del desplegable en `src/ai/reviewView.js` y no activa `zoomHotkeysEnabled`.
 - [ ] **Adoptar el menú, una app por ciclo:** `dbv-md-reader`, `dbv-combinar-correspondencia` (le faltan 6 de los 18 colores y usa `data-theme` como claro/oscuro), `dbv-typst-editor` y `dbv-unreal-ai`. Cada una con su migración, sus tests y su versión.
@@ -59,7 +61,7 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
-> **Last update / Última actualización:** 2026-12-17
-> **Exact point / Punto exacto:** `template-v0.8.0` (RF-15..RF-18) en `master` local, sin push.
+> **Last update / Última actualización:** 2026-12-19
+> **Exact point / Punto exacto:** `template-v0.9.0` publicada.
 > **Pending / Pendiente:** ver «Pendiente, por orden» y «Deuda / Pendiente».
-> **Next step / Próximo paso:** publicar la `template-v0.8.0` y propagarla a las demás apps.
+> **Next step / Próximo paso:** David actualiza las demás apps una por una.

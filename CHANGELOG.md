@@ -13,6 +13,33 @@ el prefijo `template-v` en los tags de git (`template-vX.Y.Z`) — deliberadamen
 
 ---
 
+## [template-v0.9.0] — 2026-12-19
+
+Lo común que quedaba en `dbv-unreal-ai`: adjuntos en la conversación y ganchos para que cada app ponga su dominio sin tocar lo común (RF-19 y RF-20).
+
+### Added
+- **Adjuntar imágenes y documentos a la conversación** (RF-19): con 📎, pegando con Ctrl+V o arrastrándolos al panel. Imágenes PNG, JPG y WebP de hasta 10 MB y documentos de texto, de cualquier carpeta. Solo se envía la imagen a los modelos y agentes que las ven; a los demás les llegan el nombre y la ruta, y la app lo avisa. Valen para un turno.
+- **Ganchos opcionales de la app** (RF-20): `host.promptDomain(idioma)` pone las instrucciones de tu dominio, `host.contextNotes()` añade notas al contexto y `host.checkProposalPath(ruta)` dice qué ficheros no se pueden cambiar. Esta última regla manda sobre el nivel de autonomía, también en «Total».
+- `src/ai/attachments.js` y `src-tauri/src/ai/attachments.rs`, **canónicos**: los copia y vigila `sync-ai.mjs`.
+
+### Changed
+- Dependencias nuevas: `tauri-plugin-dialog` (elegir ficheros, con el permiso `dialog:allow-open`) y `base64`.
+- `dragDropEnabled: false` en la ventana: si no, en Windows Tauri se queda los ficheros arrastrados y el panel no los recibe.
+- Las reglas de Markdown solo se aplican a ficheros `.md` y `.markdown`. Antes, código o texto normal podía dar errores falsos.
+- Sin documento abierto (`host.getOutline` ausente) no se ofrece `get_outline` al modelo.
+
+### Fixed
+- El banco e2e cierra de verdad el navegador al acabar y avisa si el puerto está ocupado: los Edge que quedaban abiertos podían dar resultados de otra ejecución.
+
+### Para llevarlo a otra app
+1. `node scripts/sync-ai.mjs --apply <app>` trae los dos ficheros nuevos y su test.
+2. En Rust: `pub mod attachments;` en `ai/mod.rs`, los comandos `ai_read_attachment` y `ai_save_clipboard_image` en `lib.rs`, y `base64` en `Cargo.toml`.
+3. A mano en `aiApp.js` y `chatPanel.js` (sirve de guía el diff de esta versión), más `ai.attachFiles`, `ai.attachKinds`, `ai.attachTruncated`, `ai.dropNotText`, `ai.imagesNotSeen` y el estilo `.ai-chip__thumb`.
+4. En tu host, `pickFiles()` abre el diálogo y devuelve las rutas. Sin él no se enseña 📎, pero pegar sí funciona.
+5. **Si tu app ya usa el arrastre nativo de Tauri** (`onDragDropEvent`, como `dbv-md-reader` y `dbv-typst-editor`), no pongas `dragDropEnabled: false`: dejaría de abrir ficheros al soltarlos. Se adjunta con 📎 y Ctrl+V.
+
+---
+
 ## [template-v0.8.0] — 2026-12-17
 
 La IA mientras trabaja: lo común que mejoró `dbv-unreal-ai` 0.10.0, probado allí en vivo con Antigravity y Claude Code (RF-15..RF-18).
