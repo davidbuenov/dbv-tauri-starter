@@ -13,6 +13,7 @@
         "title": "dbv-tauri-starter",
         "width": 800,
         "height": 600,
+        "dragDropEnabled": false,
         "zoomHotkeysEnabled": true
       }
     ],

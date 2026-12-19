@@ -113,16 +113,21 @@ export function createTools(deps) {
         return hits.slice(0, HIT_LIMIT).map((hit) => `${hit.relative}:${hit.line}: ${hit.text.trim()}`).join('\n');
       },
     },
-    {
-      name: 'get_outline',
-      description: 'Headings (outline) of the open document.',
-      parameters: object({}),
-      label: () => t('ai.step.outline'),
-      run: async () => {
-        const outline = deps.outline();
-        return outline.length ? outline.map((h) => `${'  '.repeat(Math.max(0, h.level - 1))}- ${h.text}`).join('\n') : 'no headings';
-      },
-    },
+    // El esquema solo tiene sentido si la app tiene un documento abierto.
+    ...(deps.outline
+      ? [
+          {
+            name: 'get_outline',
+            description: 'Headings (outline) of the open document.',
+            parameters: object({}),
+            label: () => t('ai.step.outline'),
+            run: async () => {
+              const outline = deps.outline();
+              return outline.length ? outline.map((h) => `${'  '.repeat(Math.max(0, h.level - 1))}- ${h.text}`).join('\n') : 'no headings';
+            },
+          },
+        ]
+      : []),
     {
       name: 'propose_changes',
       description:
@@ -158,7 +163,7 @@ export function createTools(deps) {
           return 'error: no changes were received, so NOTHING was proposed. Call propose_changes again with `changes` as a non-empty array of {path, action, search, replace}. Do not tell the user a proposal was made.';
         }
         for (const change of received) {
-          const result = await applyChange(proposal, change, (path) => deps.readText(path));
+          const result = await applyChange(proposal, change, (path) => deps.readText(path), deps.checkPath ?? null);
           report.push(result.ok ? `ok: ${change.action} ${change.path}` : `error: ${change?.path}: ${result.message}`);
         }
         if (!proposal.files.size) {

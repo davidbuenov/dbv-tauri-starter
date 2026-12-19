@@ -12,6 +12,7 @@
 // y el campo de texto con menciones `@`. Lo que hace cada acción lo decide
 // `aiApp.js` a través de los callbacks.
 
+import { isAttachableImage } from './attachments.js';
 import { createActivityLog } from './activityLog.js';
 import { t } from './i18nBridge.js';
 import { createWorkStatus } from './workStatus.js';
@@ -104,6 +105,9 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
   mentionList.setAttribute('role', 'listbox');
   const composerActions = el('div', 'ai-panel__composer-actions');
   const attachSection = button(t('ai.attachSection'), () => callbacks.onAttachSection(), 'button button--compact button--ghost');
+  // Imágenes y documentos de referencia de cualquier carpeta: solo si la app sabe elegir ficheros.
+  const attachFiles = button('📎', () => callbacks.onAttachFiles?.(), 'button button--compact button--ghost ai-panel__attach-files', t('ai.attachFiles'));
+  if (!callbacks.onAttachFiles) attachFiles.classList.add('hidden');
   const attachments = el('span', 'ai-panel__attachments');
   // Nivel de autonomía: `{levels: [{id, label}], risky: [id], value(), onChange(id), hint}`.
   const autonomy = el('select', 'ai-panel__autonomy');
@@ -129,7 +133,7 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
   const speed = el('span', 'ai-panel__usage ai-panel__speed');
   const stopButton = button(t('ai.stop'), () => callbacks.onStop(), 'button button--compact hidden');
   const sendButton = button(t('ai.send'), () => send(), 'button button--primary button--compact');
-  composerActions.append(attachSection, autonomy, attachments, speed, usage, stopButton, sendButton);
+  composerActions.append(attachFiles, attachSection, autonomy, attachments, speed, usage, stopButton, sendButton);
   // Mensajes escritos con la IA trabajando, a la espera de que los lea.
   const queue = el('div', 'ai-panel__queue hidden');
   queue.setAttribute('role', 'status');
@@ -200,6 +204,24 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
     }
   });
 
+  // Pegar una imagen (Ctrl+V) o soltar ficheros sobre la conversación. El texto pegado sigue su curso normal.
+  input.addEventListener('paste', (event) => {
+    const images = [...(event.clipboardData?.files ?? [])].filter(isAttachableImage);
+    // Excel o Word copian a la vez el texto y una imagen de él: manda el texto.
+    if (!callbacks.onPasteFiles || !images.length || event.clipboardData.getData('text/plain')) return;
+    event.preventDefault();
+    callbacks.onPasteFiles(images);
+  });
+  host.addEventListener('dragover', (event) => {
+    if (callbacks.onPasteFiles && [...(event.dataTransfer?.types ?? [])].includes('Files')) event.preventDefault();
+  });
+  host.addEventListener('drop', (event) => {
+    const dropped = [...(event.dataTransfer?.files ?? [])];
+    if (!callbacks.onPasteFiles || !dropped.length) return;
+    event.preventDefault();
+    callbacks.onPasteFiles(dropped);
+  });
+
   function scrollToEnd() {
     messages.scrollTop = messages.scrollHeight;
   }
@@ -254,8 +276,15 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
     },
     setAttachments(list, onRemove) {
       attachments.replaceChildren(...list.map((item) => {
-        const chip = el('span', 'ai-chip', item.label);
-        chip.append(button('×', () => onRemove(item), 'ai-chip__remove', t('ai.chipRemove')));
+        const chip = el('span', 'ai-chip');
+        if (item.kind === 'image') {
+          const thumb = el('img', 'ai-chip__thumb');
+          thumb.src = `data:${item.mime};base64,${item.base64}`;
+          // Decorativa: el nombre va al lado.
+          thumb.alt = '';
+          chip.append(thumb);
+        }
+        chip.append(el('span', '', item.label), button('×', () => onRemove(item), 'ai-chip__remove', t('ai.chipRemove')));
         return chip;
       }));
     },

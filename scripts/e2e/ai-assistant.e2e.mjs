@@ -39,9 +39,13 @@ function extra(connections) {
   });
 }
 
+// Un PNG de 1×1 de verdad: la miniatura se tiene que poder pintar.
+const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
 // El modelo: 1.ª llamada → propone un cambio con la herramienta; 2.ª → texto final (con una imagen de exfiltración).
 const customInvoke = `((cmd, args) => {
   if (cmd === 'ai_read_file') return ${JSON.stringify(note)};
+  if (cmd === 'ai_read_attachment') return { kind: 'image', path: args.path, name: 'foto.png', mime: 'image/png', base64: '${PIXEL}', bytes: 70 };
   if (cmd !== 'ai_chat') return undefined;
   window.__chat.push(args);
   const n = window.__chat.length;
@@ -120,6 +124,17 @@ const aiRequests = `performance.getEntriesByType('resource').map((r) => r.name).
     await h.eval(`document.getElementById('doc-save').click(); await new Promise((r) => setTimeout(r, 300));`);
     const saved = await h.eval(`return window.__calls.filter((c) => c[0] === 'ai_write_file').map((c) => c[1])`);
     ok('«Guardar» escribe notas.md con el comando confinado', saved.length === 1 && saved[0].relative === 'notas.md' && saved[0].root === 'C:/demo', JSON.stringify(saved));
+
+    // 📎: la imagen se ve como miniatura, este modelo (sin visión) solo recibe su ruta y se avisa.
+    await h.eval(`window.__TAURI__.dialog = { open: async () => ['C:/refs/foto.png'] }; document.querySelector('.ai-panel__attach-files').click()`);
+    await h.sleep(500);
+    ok('📎 adjunta la imagen con su miniatura', await h.eval(`const img = document.querySelector('.ai-chip__thumb'); return Boolean(img && img.naturalWidth === 1 && img.closest('.ai-chip').textContent.includes('foto.png'))`));
+    await h.eval(`const i = document.querySelector('.ai-panel__input'); i.value = '¿Qué se ve?'; i.focus();`);
+    await h.key('Enter', 'Enter', 13);
+    await h.sleep(1200);
+    const sent = await h.eval(`const m = window.__chat.at(-1).request.messages.filter((x) => x.role === 'user').at(-1); return { text: m.content, images: (m.images || []).length, note: document.querySelector('.ai-panel__messages').textContent.includes('no ve imágenes'), chips: document.querySelectorAll('.ai-chip__thumb').length }`);
+    ok('un modelo sin visión recibe la ruta, no la imagen, y se avisa', sent.images === 0 && sent.text.includes('C:/refs/foto.png') && sent.note, JSON.stringify(sent));
+    ok('el adjunto vale para un turno', sent.chips === 0);
 
     const errs = h.errors();
     ok('sin excepciones ni console.error', errs.length === 0, JSON.stringify(errs.slice(0, 3)));

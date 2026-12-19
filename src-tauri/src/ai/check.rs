@@ -23,7 +23,7 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
-use super::files::{clean_relative, is_text_document};
+use super::files::{clean_relative, is_markdown, is_text_document, TEXT_EXTENSIONS};
 use super::AiError;
 
 /// Un fichero con su contenido (sin guardar o propuesto).
@@ -187,7 +187,11 @@ pub fn check(root: &str, files: &[FileContent]) -> Result<CheckOutcome, AiError>
             }
         };
         if !is_text_document(Path::new(&relative)) {
-            diagnostics.push(problem(&relative, None, "error", "solo se pueden proponer documentos de texto (.md, .markdown, .txt)"));
+            diagnostics.push(problem(&relative, None, "error", &format!("solo se pueden proponer ficheros de texto (.{})", TEXT_EXTENSIONS.join(", ."))));
+            continue;
+        }
+        // Las reglas de abajo son de Markdown: en código o configuración (`a[0](x)`, comillas triples, `$$`) darían falsos errores.
+        if !is_markdown(Path::new(&relative)) {
             continue;
         }
 
@@ -247,6 +251,13 @@ mod tests {
     #[test]
     fn un_documento_limpio_no_da_problemas() {
         assert!(run(&[("a.md", "# Título\n\ntexto con [enlace](existe.md) y ![i](img.png)\n\n```js\ncode\n```\n")]).is_empty());
+    }
+
+    #[test]
+    fn lo_que_no_es_markdown_no_se_comprueba_con_sus_reglas() {
+        assert!(run(&[("a.txt", "x = lista[0](dato)\n```\nsin cerrar $$\n")]).is_empty());
+        assert!(!run(&[("a.md", "```js\nsin cerrar\n")]).is_empty(), "el Markdown sigue comprobándose");
+        assert!(!run(&[("datos.bin", "x")]).is_empty(), "un tipo no permitido sigue siendo un error");
     }
 
     #[test]

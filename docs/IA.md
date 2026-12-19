@@ -291,7 +291,7 @@ Todo lo de arriba funciona **de fábrica** en la demo: pulsa ✨ (`Ctrl/Cmd+May�
 | Rust | `src-tauri/src/lib.rs` | Registra los comandos (`#[cfg(desktop)]`) y el comando de la demo `demo_workspace` |
 | Frontend | `src/ai/` | Módulos **ES** cargados bajo demanda (`entry.js` → `aiApp.js`): panel, revisión por trozos, IA en línea, asistente de conexión |
 | Frontend | `src/main.js` (`buildAiHost`) | **El único puente con tu app**: le dice a la IA cuál es el documento abierto, cómo cambiarlo y cómo pintar Markdown |
-| Tests | `tests/ai/`, `scripts/e2e/` | 238 tests de Vitest/jsdom y un banco de interfaz en Edge/Chromium con el backend simulado |
+| Tests | `tests/ai/`, `scripts/e2e/` | Tests de Vitest/jsdom y un banco de interfaz en Edge/Chromium con el backend simulado |
 | Guía de usuario | `docs/IA.md`, `docs/IA.en.md` | Hasta la marca `dbv-ia:fin-guia-comun`, generada desde la plantilla común de `dbv-specs-ops`; debajo, lo propio de cada app |
 | Guía dentro de la app | `src/ai/guide.js`, `src/ai/guideContent.js` | La misma guía en una ventana, sin conexión: la abre «¿Dudas…? Abre la guía» en **Conectar una IA**, y «Cómo instalarlo» de Antigravity y Copilot salta a su sección. `guideContent.js` lo genera `sync-ai.mjs`; una app con su propia ventana de ayuda puede pintarla con `renderGuide(contenedor)` |
 
@@ -304,7 +304,7 @@ node scripts/sync-ai.mjs --check ../dbv-md-reader     # informa; sale con error 
 node scripts/sync-ai.mjs --apply ../dbv-md-reader     # copia y regenera
 ```
 
-1. **Ficheros canónicos** (`detect.rs`, `connections.rs`, `acp.rs`, `commands.rs`, `connectWizard.js`, `acpSession.js`, `backend.js` y sus tests): se copian tal cual, conservando la cabecera de cada repositorio.
+1. **Ficheros canónicos** (`detect.rs`, `connections.rs`, `acp.rs`, `commands.rs`, `connectWizard.js`, `acpSession.js`, `backend.js`, `attachments.rs`, `attachments.js`… y sus tests): se copian tal cual, conservando la cabecera de cada repositorio.
 2. **Guía de usuario**: se regenera desde `dbv-specs-ops/docs/templates/IA*.template.md` con el nombre visible de la app (el del título de su guía, o `--name "…"`). Así **todas las apps explican igual cómo conectar cada IA**. Lo que la app tenga debajo de la marca se conserva. Si cambian las instrucciones (un agente nuevo, un adaptador que se muda), se cambia la plantilla en `dbv-specs-ops` y se sincroniza.
 3. **Puntos de integración** (no se tocan, solo se avisa con `[REVISAR]`): claves de traducción que usan los ficheros canónicos, comandos sin registrar en `lib.rs`, `src/ai/appInfo.js` y el puente de `aiApp.js` (modelo y razonamiento de ⚙️, aviso de inicio de sesión).
 
@@ -319,6 +319,9 @@ node scripts/sync-ai.mjs --apply ../dbv-md-reader     # copia y regenera
 7. **Estilos**: `src/ai/ai.css` toma los colores del tema elegido (`src/theme/`). Si tu app no usa ese menú, define tú esas variables (`--bg-*`, `--text-*`, `--accent`, `--on-accent`, `--status-*`, `--alert-*`; opcionales, `--accent-text` y `--control-border`).
 8. **Privacidad (obligatorio antes de publicar)**: tu política de privacidad y las fichas de las tiendas deben decir que, **solo si el usuario lo activa**, el texto del documento puede enviarse al proveedor que él elija. Mira `docs/privacidad.html` de `dbv-md-reader` como ejemplo.
 9. **Móvil**: la IA es solo de escritorio (`#[cfg(desktop)]`, dependencias `keyring`/`tokio`/`walkdir` bajo `cfg(not(any(android, ios)))`).
+
+10. **Adjuntos** (📎, Ctrl+V, arrastrar): `pickFiles()` de tu host abre el diálogo y devuelve las rutas; sin él no se enseña 📎. Para recibir ficheros arrastrados hace falta `"dragDropEnabled": false` en `tauri.conf.json`; no lo pongas si tu app usa `onDragDropEvent`.
+11. **Tu dominio, sin tocar lo común** (opcionales, en el host): `promptDomain(idioma)` devuelve las instrucciones de tu app y sustituye a las de documentos; `contextNotes()`, notas `{id, label, title, text}` que van siempre; `checkProposalPath(ruta)`, el motivo por el que la IA no puede cambiar un fichero, o `null`. Esta última manda sobre el nivel de autonomía, pero no ve lo que un agente haga por terminal.
 
 ### Lo que ya está resuelto (no lo desharás sin querer)
 

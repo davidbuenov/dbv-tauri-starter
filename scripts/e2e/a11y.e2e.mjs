@@ -40,6 +40,7 @@ const extraInvoke = JSON.stringify({
   ai_list_files: ['notas.md'],
   ai_read_file: '# Notas\n\nHay un erorr aqui.\n',
   ai_check_proposal: { diagnostics: [] },
+  ai_read_attachment: { kind: 'image', path: 'C:/refs/foto.png', name: 'foto.png', mime: 'image/png', base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', bytes: 70 },
   demo_workspace: 'C:/demo',
 });
 // 1.ª llamada: propone un cambio (tarjeta de revisión); 2.ª: respuesta con encabezado, enlace, código y tabla.
@@ -69,9 +70,11 @@ const SCREENS = [
       if (!document.querySelector('.ai-review')) {
         const i = document.querySelector('.ai-panel__input'); i.value = 'Corrige'; i.dispatchEvent(new Event('input', { bubbles: true }));
         document.querySelector('.ai-panel__composer .button--primary').click(); await wait(1800);
+        window.__TAURI__.dialog = { open: async () => ['C:/refs/foto.png'] };
+        document.querySelector('.ai-panel__attach-files').click(); await wait(300);
       }`,
     close: `document.getElementById('btn-ai').click()`,
-    expect: `document.querySelector('.ai-review') && document.querySelector('.ai-msg--assistant pre')`,
+    expect: `document.querySelector('.ai-review') && document.querySelector('.ai-msg--assistant pre') && document.querySelector('.ai-chip__thumb')`,
   },
   { name: '«Conectar una IA»', open: `document.getElementById('btn-ai').click(); await wait(600); document.querySelector('.ai-panel__header button').click(); await wait(900)`, close: `document.getElementById('ai-connect-close').click(); document.getElementById('btn-ai').click()`, expect: `document.querySelector('.ai-cat-card') && document.querySelector('.ai-conn__item')` },
   { name: 'guía de conexión', open: `const g = await import('./ai/guide.js'); g.openGuide()`, close: `document.querySelector('.ai-guide__close').click()`, expect: `document.querySelector('.ai-guide')` },

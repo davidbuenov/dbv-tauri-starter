@@ -97,6 +97,14 @@
 - [x] **RF-18 — El modelo que usa de verdad un agente:** si el agente no acepta el modelo guardado, la conversación lo dice y enseña el que está usando; Ajustes marca como «ya no está disponible» un modelo retirado (no enseña el primero de la lista en su lugar) y no deja elegir los que el agente rechaza. Antigravity ya no tiene modelo por defecto: retira modelos a menudo.
   - *Aceptación:* sin lista de la CLI no se afirma que el modelo haya desaparecido.
 
+### 3.6. Adjuntos y dominio de cada app (especificado 2026-12-19)
+*Traído de `dbv-unreal-ai` 0.10.0 (sus REQ-22, REQ-32, REQ-34 y REQ-68) y generalizado. Tests: `tests/ai/attachments.test.js`, `tests/ai/attachTurn.test.js`, `attachments.rs` y el banco e2e.*
+
+- [x] **RF-19 — Adjuntar imágenes y documentos:** con 📎 (diálogo del sistema), Ctrl+V o arrastrando al panel, de cualquier carpeta. Imágenes PNG, JPG y WebP de hasta 10 MB; documentos de texto hasta 256 KB (lo que pasa se recorta y se avisa). La imagen se envía solo a un modelo con visión o a un agente que lo anuncia (`promptCapabilities.image`); los demás reciben nombre y ruta, y se avisa. Un adjunto de fuera del proyecto vale para un turno; si se añade con la IA trabajando, va con el mensaje siguiente.
+  - *Aceptación:* una imagen de un mensaje en cola se envía una sola vez; un binario se rechaza sin leerlo entero; pegar celdas de Excel pega el texto, no su imagen.
+- [x] **RF-20 — Ganchos de la app:** `host.promptDomain`, `host.contextNotes` y `host.checkProposalPath`, todos opcionales. La regla de qué ficheros no se tocan vale para el asistente integrado y para los agentes, y se aplica antes que el nivel de autonomía.
+  - *Aceptación:* en «Total», un cambio en un fichero prohibido se rechaza sin preguntar; leerlo sigue permitido. Un agente que use el terminal sin declarar el fichero no pasa por esta regla.
+
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 *Enlace directo con `ARCHITECTURE.md`.*
 

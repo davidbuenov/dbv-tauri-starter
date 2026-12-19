@@ -49,7 +49,7 @@ fn demo_workspace(app: tauri::AppHandle) -> Result<String, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[allow(unused_mut)]
-    let mut builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
+    let mut builder = tauri::Builder::default().plugin(tauri_plugin_opener::init()).plugin(tauri_plugin_dialog::init());
 
     #[cfg(desktop)]
     {
@@ -98,6 +98,10 @@ pub fn run() {
             ai::files::ai_write_file,
             #[cfg(desktop)]
             ai::files::ai_delete_created,
+            #[cfg(desktop)]
+            ai::attachments::ai_read_attachment,
+            #[cfg(desktop)]
+            ai::attachments::ai_save_clipboard_image,
             #[cfg(desktop)]
             ai::acp::acp_start,
             #[cfg(desktop)]

@@ -51,6 +51,7 @@ export const CANONICAL_AI_CONNECTION_FILES = [
   'src-tauri/src/ai/connections.rs',
   'src-tauri/src/ai/acp.rs',
   'src-tauri/src/ai/commands.rs',
+  'src-tauri/src/ai/attachments.rs',
   'src/ai/connectWizard.js',
   'src/ai/acpSession.js',
   'src/ai/backend.js',
@@ -62,8 +63,11 @@ export const CANONICAL_AI_CONNECTION_FILES = [
   'src/ai/agentFailure.js',
   'src/ai/workStatus.js',
   'src/ai/activityLog.js',
+  // Imágenes y documentos adjuntos a la conversación.
+  'src/ai/attachments.js',
   'tests/ai/connectWizard.test.js',
   'tests/ai/acp.test.js',
+  'tests/ai/attachments.test.js',
   'tests/ai/guide.test.js',
 ];
 
@@ -100,6 +104,7 @@ const BRIDGE_SNIPPETS = [
   { snippet: 'reasoningEffort', why: 'pasar el modelo y el razonamiento elegidos con ⚙️ al lanzar el agente' },
   { snippet: 'pickPermissionMode', why: 'abrir la sesión en un modo que pida permiso: sin él, Claude Code edita sin preguntar' },
   { snippet: 'autonomy', why: 'ofrecer el nivel de autonomía; cada app elige cuáles (referencia: src/ai/autonomy.js)' },
+  { snippet: 'userMessage', why: 'enviar las imágenes adjuntas solo a los modelos que las ven (attachments.js)' },
   { snippet: 'onAuthenticate', why: 'avisar en el panel cuando el agente pide iniciar sesión' },
 ];
 
@@ -113,6 +118,7 @@ const BRIDGE_KEYS = ['ai.agentSigningIn'];
 const CSS_SNIPPETS = [
   { snippet: '.ai-guide', why: 'la ventana de la guía (guide.js)' },
   { snippet: '.ai-status', why: 'el indicador de si la IA trabaja (workStatus.js)' },
+  { snippet: '.ai-chip__thumb', why: 'la miniatura de una imagen adjunta' },
   { snippet: '.ai-act', why: 'la actividad agrupada por acción (activityLog.js)' },
 ];
 

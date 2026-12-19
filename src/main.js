@@ -206,6 +206,15 @@
         target.replaceChildren(renderMarkdownNodes(markdown));
         target.querySelectorAll("pre").forEach(addCopyButton);
       },
+      // 📎: ficheros de cualquier carpeta. Devuelve sus rutas (o null); los lee Rust.
+      pickFiles: () =>
+        window.__TAURI__.dialog.open({
+          multiple: true,
+          filters: [
+            { name: t("ai.attachKinds"), extensions: ["png", "jpg", "jpeg", "webp", "md", "txt", "json", "csv"] },
+            { name: "*", extensions: ["*"] },
+          ],
+        }),
       getFolderName: () => (workspaceRoot ?? "").split(/[\\/]/).filter(Boolean).pop() ?? "",
       getActive() {
         if (!workspaceRoot) return null;
